@@ -42,7 +42,7 @@ function commandReply(text) {
   }
   if (normalized === "!ping") return "🏓 Pong ! EMPEREUR CRIMSON BOT est en ligne.";
   if (normalized === "!info") return "👑 EMPEREUR CRIMSON BOT — assistant WhatsApp automatisé. Envoie !menu pour voir les commandes.";
-  if (/^(salut|bonjour|bonsoir|hello|hi)\\b/.test(normalized)) return "Salut 👋 Je suis EMPEREUR CRIMSON BOT. Envoie !menu pour découvrir mes commandes.";
+  if (/^(salut|bonjour|bonsoir|hello|hi)\b/.test(normalized)) return "Salut 👋 Je suis EMPEREUR CRIMSON BOT. Envoie !menu pour découvrir mes commandes.";
   return "Message reçu 👑 Envoie !menu pour voir ce que je peux faire.";
 }
 
