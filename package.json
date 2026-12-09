@@ -1,13 +1,13 @@
 {
   "name": "empereur-crimson-bot",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
-  "description": "Webhook WhatsApp Cloud API pour EMPEREUR CRIMSON BOT",
+  "description": "Webhook WhatsApp Cloud API officiel pour EMPEREUR CRIMSON BOT",
   "main": "api/webhook.js",
   "scripts": {
-    "start": "node server.js"
+    "test": "node --check api/webhook.js"
   },
   "engines": {
-    "node": ">=20"
+    "node": "20.x"
   }
 }
