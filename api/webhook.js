@@ -7,14 +7,22 @@ const PHONE_NUMBER_ID = process.env.WHATSAPP_PHONE_NUMBER_ID;
 const API_VERSION = process.env.GRAPH_API_VERSION || "v22.0";
 
 function safeEqual(a, b) {
-  const left = Buffer.from(a || "");
-  const right = Buffer.from(b || "");
+  const left = Buffer.from(String(a || ""));
+  const right = Buffer.from(String(b || ""));
   return left.length === right.length && crypto.timingSafeEqual(left, right);
 }
 
+function missingConfiguration() {
+  return [
+    ["WHATSAPP_VERIFY_TOKEN", VERIFY_TOKEN],
+    ["META_APP_SECRET", APP_SECRET],
+    ["WHATSAPP_ACCESS_TOKEN", ACCESS_TOKEN],
+    ["WHATSAPP_PHONE_NUMBER_ID", PHONE_NUMBER_ID]
+  ].filter(([, value]) => !value).map(([name]) => name);
+}
+
 function verifySignature(rawBody, signature) {
-  if (!APP_SECRET) return process.env.NODE_ENV !== "production";
-  if (!signature || !signature.startsWith("sha256=")) return false;
+  if (!APP_SECRET || !signature || !signature.startsWith("sha256=")) return false;
   const expected = "sha256=" + crypto.createHmac("sha256", APP_SECRET).update(rawBody).digest("hex");
   return safeEqual(expected, signature);
 }
@@ -30,19 +38,15 @@ function commandReply(text) {
   const normalized = message.toLowerCase();
 
   if (["!menu", "menu", "!help", "aide"].includes(normalized)) {
-    return "👑 EMPEREUR CRIMSON BOT\n\n!menu — afficher ce menu\n!ping — vérifier que le bot répond\n!info — présenter le bot\n\nBot officiel : connecte uniquement ton propre compte WhatsApp via les outils Meta.";
+    return "👑 EMPEREUR CRIMSON BOT\n\n!menu — afficher ce menu\n!ping — vérifier que le bot répond\n!info — présenter le bot\n\nCe bot utilise l'API WhatsApp officielle de Meta.";
   }
   if (normalized === "!ping") return "🏓 Pong ! EMPEREUR CRIMSON BOT est en ligne.";
   if (normalized === "!info") return "👑 EMPEREUR CRIMSON BOT — assistant WhatsApp automatisé. Envoie !menu pour voir les commandes.";
-  if (/^(salut|bonjour|bonsoir|hello|hi)\b/.test(normalized)) return "Salut 👋 Je suis EMPEREUR CRIMSON BOT. Envoie !menu pour découvrir mes commandes.";
+  if (/^(salut|bonjour|bonsoir|hello|hi)\\b/.test(normalized)) return "Salut 👋 Je suis EMPEREUR CRIMSON BOT. Envoie !menu pour découvrir mes commandes.";
   return "Message reçu 👑 Envoie !menu pour voir ce que je peux faire.";
 }
 
 async function sendWhatsAppText(to, body) {
-  if (!ACCESS_TOKEN || !PHONE_NUMBER_ID) {
-    console.error("Missing WHATSAPP_ACCESS_TOKEN or WHATSAPP_PHONE_NUMBER_ID");
-    return;
-  }
   const response = await fetch(`https://graph.facebook.com/${API_VERSION}/${PHONE_NUMBER_ID}/messages`, {
     method: "POST",
     headers: {
@@ -68,11 +72,26 @@ module.exports = async function handler(req, res) {
     const mode = req.query["hub.mode"];
     const token = req.query["hub.verify_token"];
     const challenge = req.query["hub.challenge"];
-    if (mode === "subscribe" && VERIFY_TOKEN && safeEqual(token, VERIFY_TOKEN)) {
+
+    if (!mode && !token && !challenge) {
+      const missing = missingConfiguration();
+      res.status(missing.length ? 503 : 200).json({
+        bot: "EMPEREUR CRIMSON BOT",
+        status: missing.length ? "configuration_incomplete" : "ready",
+        missing
+      });
+      return;
+    }
+
+    if (!VERIFY_TOKEN) {
+      res.status(503).send("Configuration incomplete: WHATSAPP_VERIFY_TOKEN is missing");
+      return;
+    }
+    if (mode === "subscribe" && safeEqual(token, VERIFY_TOKEN) && challenge) {
       res.status(200).send(challenge);
       return;
     }
-    res.status(403).send("Webhook verification failed");
+    res.status(403).send("Webhook verification failed: check the verify token");
     return;
   }
 
@@ -82,10 +101,16 @@ module.exports = async function handler(req, res) {
     return;
   }
 
+  const missing = missingConfiguration();
+  if (missing.length) {
+    res.status(503).json({ error: "WhatsApp webhook is not configured", missing });
+    return;
+  }
+
   try {
     const rawBody = await readRawBody(req);
     if (!verifySignature(rawBody, req.headers["x-hub-signature-256"])) {
-      res.status(401).send("Invalid signature");
+      res.status(401).send("Invalid Meta webhook signature");
       return;
     }
 
