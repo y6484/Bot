@@ -10,7 +10,7 @@ Worker WhatsApp multi-utilisateurs exécuté comme processus Node.js permanent, 
 - Routes internes protégées pour connecter, consulter l'état et déconnecter.
 - QR retourné uniquement par la passerelle authentifiée et masqué après 60 secondes.
 - Reconnexion après perte temporaire et nettoyage des identifiants après déconnexion WhatsApp.
-- Commandes de base actives, menu par catégorie et recherche de commandes.
+- 34 commandes actives, menu par catégorie, recherche et commandes de groupe en lecture seule (`!groupinfo`, `!admins`, `!membercount`).
 - Commande IA optionnelle avec fournisseur compatible OpenAI.
 - Anti-doublon des messages, cooldowns par expéditeur et limites de débit par compte.
 - Tests automatisés pour les fonctions du worker.
