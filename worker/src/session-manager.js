@@ -77,6 +77,30 @@ class SessionManager {
       record.status = "connecting";
 
       socket.ev.on("creds.update", saveCreds);
+      const seenMessages = new Set();
+      socket.ev.on("messages.upsert", async ({ messages, type }) => {
+        if (type !== "notify" || record.generation !== generation || record.stopping) return;
+        const { extractText, getCommandReply } = require("./commands");
+
+        for (const message of messages || []) {
+          const key = message.key || {};
+          if (key.fromMe || !key.remoteJid || key.remoteJid === "status@broadcast") continue;
+          const messageId = key.id;
+          if (!messageId || seenMessages.has(messageId)) continue;
+          seenMessages.add(messageId);
+          if (seenMessages.size > 500) seenMessages.delete(seenMessages.values().next().value);
+
+          const reply = getCommandReply(extractText(message));
+          if (!reply) continue;
+
+          try {
+            await socket.sendMessage(key.remoteJid, { text: reply }, { quoted: message });
+          } catch (error) {
+            logger.warn({ err: error, tenant: tenantId }, "Could not send command reply");
+          }
+        }
+      });
+
       socket.ev.on("connection.update", async (update) => {
         if (record.generation !== generation || record.stopping) return;
 
