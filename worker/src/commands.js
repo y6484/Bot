@@ -59,11 +59,9 @@ const COMMANDS = {
       ((choice === "pierre" && bot === "ciseaux") ||
        (choice === "feuille" && bot === "pierre") ||
        (choice === "ciseaux" && bot === "feuille")) ? "Tu gagnes !" : "Je gagne !";
-    return "🎮 Toi : " + choice + " · Moi : " + bot + "
-" + outcome;
+    return "🎮 Toi : " + choice + " · Moi : " + bot + "\n" + outcome;
   },
-  "!riddle": () => "🧩 Devinette : qu'est-ce qui a des aiguilles mais ne coud pas ?
-Réponse : une horloge.",
+  "!riddle": () => "🧩 Devinette : qu’est-ce qui a des aiguilles mais ne coud pas ? Réponse : une horloge.",
   "!joke": () => "😄 " + fun.joke(),
   "!motivation": () => "🌟 " + fun.motivation(),
   "!fact": () => "💡 " + fun.fact(),
