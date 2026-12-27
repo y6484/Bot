@@ -14,7 +14,7 @@ Plateforme WhatsApp multi-utilisateurs en cours de construction. Le dépôt cont
 - Menu catégorisé inspiré de la référence de commandes, sans reprendre l'identité d'un autre bot.
 - 34 commandes actives, dont les commandes de groupe en lecture seule `!groupinfo`, `!admins` et `!membercount`, plus `!ai` optionnelle si une clé fournisseur privée est configurée.
 - Catalogue séparant explicitement les commandes disponibles des fonctions prévues.
-- Schéma PostgreSQL/Supabase avec profils, plans, abonnements, instances, préférences et RLS.
+- Schéma PostgreSQL/Supabase avec profils, plans, abonnements, instances, préférences et RLS ; attribution automatique du plan gratuit et vérification serveur du plan avant connexion WhatsApp.
 - GitHub Actions pour les tests API, les contrôles de syntaxe et les tests worker.
 
 ## Démarrage du portail
