@@ -10,6 +10,8 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 - [x] API Vercel de passerelle : vérifie un jeton Supabase Auth et dérive l'identifiant du compte côté serveur.
 - [x] Brouillon PostgreSQL avec profils, plans, abonnements, connexions, préférences et RLS.
 - [x] Workflow GitHub Actions pour tester l'API et le worker.
+- [x] Limitation du débit des routes internes par utilisateur et tests HTTP correspondants.
+- [x] Correction de la fonction SQL de création automatique des profils.
 - [ ] Projet Supabase dédié actif et schéma appliqué.
 - [ ] Chiffrement des sessions Baileys, stockage durable et gestion multi-worker.
 - [ ] Portail web d'inscription, connexion, scan QR et tableau de bord.
@@ -38,14 +40,14 @@ Variables serveur requises : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `BAILEYS_WORKE
 
 `database/schema.sql` est une migration de départ Supabase/PostgreSQL. Elle crée le profil automatiquement à l'inscription et active la sécurité RLS. Elle n'a pas encore été appliquée : le projet Supabase nommé `empereur-chat` est actuellement en pause.
 
-Les sessions Baileys ne doivent jamais être stockées dans les tables SQL ni dans un bucket accessible au navigateur. Le stockage actuel du worker n'est pas chiffré : ne pas ouvrir les inscriptions publiques avant le chiffrement et les contrôles de production.
+Les sessions Baileys ne doivent jamais être stockées dans les tables SQL ni dans un bucket accessible au navigateur. Le stockage actuel du worker n'est pas chiffré : ne pas ouvrir les inscriptions publiques avant le chiffrement et les contrôles de production. Les limites de débit sont actuellement en mémoire et ne remplacent pas une protection réseau, un WAF ou un stockage partagé multi-réplicas.
 
 ## Développement
 
 - API plateforme : `npm install && npm test`
 - Worker : voir [worker/README.md](worker/README.md), puis `npm install`, `npm run check`, `npm test`.
 
-Le worker doit être hébergé sur un service Node.js persistant avec disque privé durable, pas sur une fonction serverless Vercel.
+Le worker doit être hébergé sur un service Node.js persistant avec disque privé durable, pas sur une fonction serverless Vercel. Les routes de session sont limitées à 6 connexions/déconnexions et 60 lectures d'état par minute et par compte.
 
 ## Utilisation responsable
 
