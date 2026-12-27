@@ -9,7 +9,7 @@ This is the first Baileys foundation for the multi-user platform. It runs as a *
 - QR data is returned only by the protected internal API and is never logged.
 - Reconnection after temporary connection loss; logged-out credentials are cleared before a fresh pairing.
 - Categorized command catalog inspired by the supplied menu reference, with category views (for example `!menu anime` and `!menu ai`) and `!findcmd` search.
-- Active commands include menu/help, ping/info, uptime/time, safe calculator, text transforms and word count, Base64 and binary conversion, random number, small French dictionary, emoji lookup, rock-paper-scissors, riddle, and quiz. 🔜 catalog entries are planned, not active.
+- 26 active offline commands include menu/help, ping/info, uptime/time, safe calculator, text transforms and word count, Base64 and binary conversion, random number, small French dictionary, emoji lookup, rock-paper-scissors, riddle, quiz, jokes, facts, advice, motivation, and choosing between supplied options. 🔜 catalog entries are planned, not active.
 - Optional `!ai` command using an OpenAI-compatible HTTPS endpoint. It is shown as active only when `AI_API_KEY` is configured; provider keys stay in private server environment variables.
 - Per-sender command cooldowns, duplicate inbound event filtering, per-tenant API rate limits, and worker API access-control tests.
 - Tenant IDs are hashed before they are used in filesystem paths; session directories use private `0700` permissions and files use `0600`.
