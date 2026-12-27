@@ -4,37 +4,49 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 
 ## État du projet
 
-- [x] Dépôt principal : `y6484/Bot`.
 - [x] Worker Node.js persistant avec sessions Baileys séparées par utilisateur.
 - [x] API interne protégée pour connecter, consulter et déconnecter une session.
 - [x] Commandes initiales : `!menu`, `!help`, `!ping`, `!info`.
-- [x] Tests de commandes et workflow GitHub Actions.
-- [x] Brouillon du schéma PostgreSQL multi-utilisateurs avec RLS : [database/schema.sql](database/schema.sql).
-- [ ] Authentification publique intégrée au portail.
-- [ ] Stockage chiffré des identifiants Baileys et gestion multi-worker.
-- [ ] Interface web de scan QR et tableau de bord.
-- [ ] Plans, facturation, commandes avancées, outils de groupe et administration.
+- [x] API Vercel de passerelle : vérifie un jeton Supabase Auth et dérive l'identifiant du compte côté serveur.
+- [x] Brouillon PostgreSQL avec profils, plans, abonnements, connexions, préférences et RLS.
+- [x] Workflow GitHub Actions pour tester l'API et le worker.
+- [ ] Projet Supabase dédié actif et schéma appliqué.
+- [ ] Chiffrement des sessions Baileys, stockage durable et gestion multi-worker.
+- [ ] Portail web d'inscription, connexion, scan QR et tableau de bord.
+- [ ] Plans réels, facturation, commandes avancées, outils de groupe et administration.
 
-## Worker Baileys
+## Architecture
 
-Le worker est un service Node.js persistant. Il ne doit pas être exécuté comme une fonction serverless Vercel, car les connexions WhatsApp et les sessions ont besoin d'un processus durable et d'un disque persistant.
+- **Vercel** héberge le site et les fonctions API.
+- **Supabase Auth/PostgreSQL** gère les comptes et les métadonnées.
+- **Baileys Worker** tourne comme processus Node.js permanent avec stockage privé persistant.
+- Le navigateur ne contacte jamais directement le worker. Il appelle la fonction API Vercel qui valide l'identité Supabase puis transmet un identifiant utilisateur vérifié.
 
-Consulte [worker/README.md](worker/README.md) pour l'installation, les variables d'environnement et les routes internes.
+## API de session Vercel
+
+Fichier : `api/platform/session.js`
+
+- `POST /api/platform/session?action=connect`
+- `GET /api/platform/session?action=status`
+- `POST /api/platform/session?action=disconnect`
+
+Le client doit envoyer `Authorization: Bearer <access_token_supabase>`. L'identifiant de locataire est dérivé de l'utilisateur authentifié ; aucun identifiant utilisateur envoyé par le navigateur n'est accepté.
+
+Variables serveur requises : `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `BAILEYS_WORKER_URL`, `PLATFORM_SERVICE_SECRET`. Voir [.env.example](.env.example). Ne jamais ajouter de vraies clés dans Git ni utiliser un préfixe public pour les secrets.
 
 ## Base de données
 
-`database/schema.sql` est un schéma de départ prévu pour Supabase/PostgreSQL. Il contient les profils, les plans, les abonnements, les connexions WhatsApp (métadonnées uniquement), les préférences et le journal d'utilisation avec RLS.
+`database/schema.sql` est une migration de départ Supabase/PostgreSQL. Elle crée le profil automatiquement à l'inscription et active la sécurité RLS. Elle n'a pas encore été appliquée : le projet Supabase nommé `empereur-chat` est actuellement en pause.
 
-Le projet Supabase nommé `empereur-chat` est actuellement en pause. Le schéma n'a pas été appliqué à une base de données.
+Les sessions Baileys ne doivent jamais être stockées dans les tables SQL ni dans un bucket accessible au navigateur. Le stockage actuel du worker n'est pas chiffré : ne pas ouvrir les inscriptions publiques avant le chiffrement et les contrôles de production.
 
-## Sécurité
+## Développement
 
-- Ne jamais publier les secrets ni les fichiers de session dans Git.
-- Le navigateur ne doit jamais appeler directement l'API interne du worker.
-- Le backend devra authentifier chaque compte et déterminer lui-même son identifiant utilisateur.
-- La première version utilise le stockage multi-fichiers Baileys non chiffré : ne pas ouvrir les inscriptions publiques avant d'avoir mis en place un stockage chiffré et des contrôles de production.
-- Utiliser le bot de manière responsable, sans spam ni envois non sollicités.
+- API plateforme : `npm install && npm test`
+- Worker : voir [worker/README.md](worker/README.md), puis `npm install`, `npm run check`, `npm test`.
 
-## Ancien webhook Meta
+Le worker doit être hébergé sur un service Node.js persistant avec disque privé durable, pas sur une fonction serverless Vercel.
 
-Le fichier `api/webhook.js` et ses variables `WHATSAPP_*` restent présents à la racine pour ne pas supprimer l'ancien travail. Ils ne constituent pas le nouveau moteur Baileys.
+## Utilisation responsable
+
+Baileys est une bibliothèque non officielle. Utiliser uniquement des comptes autorisés, respecter le consentement des destinataires et éviter le spam ou les envois massifs non sollicités. WhatsApp peut restreindre les comptes utilisant des clients non officiels.
