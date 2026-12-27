@@ -46,3 +46,19 @@ test("session routes reject malformed tenant identifiers", async () => {
   assert.equal(response.status, 400);
   assert.deepEqual(await response.json(), { error: "invalid_tenant_id" });
 });
+
+test("session status is rate-limited per authenticated tenant", async () => {
+  const headers = {
+    "x-platform-secret": process.env.PLATFORM_SERVICE_SECRET,
+    "x-tenant-id": "rate-limit-test-user"
+  };
+  let last;
+  for (let index = 0; index < 60; index += 1) {
+    last = await fetch(`${baseUrl}/v1/session/status`, { headers });
+    assert.equal(last.status, 200);
+  }
+  const blocked = await fetch(`${baseUrl}/v1/session/status`, { headers });
+  assert.equal(blocked.status, 429);
+  assert.equal(blocked.headers.get("retry-after") !== null, true);
+  assert.deepEqual(await blocked.json(), { error: "rate_limit_exceeded" });
+});
