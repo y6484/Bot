@@ -28,7 +28,8 @@ From this directory:
 ```sh
 npm install
 cp .env.example .env
-# Set PLATFORM_SERVICE_SECRET to a random value of at least 32 characters.\n# SESSION_ENCRYPTION_KEY is required: configure a private base64 32-byte key in host secrets.
+# Set PLATFORM_SERVICE_SECRET to a random value of at least 32 characters.
+# SESSION_ENCRYPTION_KEY is required: configure a private base64 32-byte key in host secrets.
 # Optional: set AI_API_KEY, AI_BASE_URL and AI_MODEL to enable !ai.
 npm run check
 npm test
