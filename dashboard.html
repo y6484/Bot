@@ -90,6 +90,7 @@
       const labels = { not_connected:"Non connecté", starting:"Démarrage…", connecting:"Connexion…", qr:"QR à scanner", open:"Connecté ✅", reconnecting:"Reconnexion…", logged_out:"Session fermée", error:"Erreur" };
       $("connection-state").textContent = labels[state.status] || state.status || "État inconnu";
       $("phone").textContent = state.phone ? "Numéro associé : " + state.phone : "";
+      if (state.qrExpired) $("connection-state").textContent = "QR expiré — relance la connexion";
       if (state.qr && state.status === "qr") {
         $("qr-wrap").style.display = "block";
         await QRCode.toCanvas($("qr"), state.qr, { width: 240, margin: 1, errorCorrectionLevel: "M" });
