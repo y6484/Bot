@@ -26,6 +26,11 @@ const COMMANDS = {
   "!uppercase": (args) => args.length ? args.join(" ").toLocaleUpperCase("fr") : "Utilisation : !uppercase ton texte",
   "!lowercase": (args) => args.length ? args.join(" ").toLocaleLowerCase("fr") : "Utilisation : !lowercase TON TEXTE",
   "!wordcount": (args) => args.length ? "📝 " + tools.countWords(args.join(" ")) + " mot(s)." : "Utilisation : !wordcount ton texte",
+  "!charcount": (args) => args.length ? "🔢 " + tools.countCharacters(args.join(" ")) + " caractère(s), espaces compris." : "Utilisation : !charcount ton texte",
+  "!titlecase": (args) => args.length ? tools.titleCase(args.join(" ")) : "Utilisation : !titlecase ton texte",
+  "!initials": (args) => args.length ? "🔠 " + tools.initials(args.join(" ")) : "Utilisation : !initials prénom nom",
+  "!unaccent": (args) => args.length ? tools.removeAccents(args.join(" ")) : "Utilisation : !unaccent texte accentué",
+  "!slugify": (args) => args.length ? tools.slugify(args.join(" ")) : "Utilisation : !slugify Titre de page
   "!base64": (args) => {
     try { return "🔐 " + tools.encodeBase64(args.join(" ")); }
     catch (error) { return "⚠️ " + error.message; }
