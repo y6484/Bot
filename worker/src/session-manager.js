@@ -55,8 +55,10 @@ class SessionManager {
 
     try {
       await fs.mkdir(this.root, { recursive: true, mode: 0o700 });
+      await fs.chmod(this.root, 0o700);
       const authDirectory = tenantDirectory(this.root, tenantId);
       await fs.mkdir(authDirectory, { recursive: true, mode: 0o700 });
+      await fs.chmod(authDirectory, 0o700);
       const { state, saveCreds } = await useMultiFileAuthState(authDirectory);
       if (record.stopping || record.generation !== generation) return;
 
