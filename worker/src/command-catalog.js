@@ -13,7 +13,7 @@ const CATEGORIES = [
   { id: "group", title: "Gestion de groupe", commands: ["welcome", "goodbye", "antilink", "antispam", "warn", "warnings", "mute", "unmute", "tagadmins", "groupinfo"] },
   { id: "admin", title: "Administration", commands: ["settings", "language", "status", "maintenance", "ban", "unban", "auditlog", "backup"] },
   { id: "utility", title: "Utilitaires", commands: ["calc", "calendar", "currency", "units", "weather", "qr", "barcode", "base64", "unbase64", "binary", "random", "reverse", "uppercase", "lowercase", "wordcount", "url"] },
-  { id: "games", title: "Jeux", commands: ["quiz", "trivia", "riddle", "math", "rps", "tictactoe", "hangman", "sudoku"] },
+  { id: "games", title: "Jeux", commands: ["quiz", "trivia", "riddle", "math", "rps", "choose", "roll", "coin", "tictactoe", "hangman", "sudoku"] },
   { id: "quotes", title: "Citations", commands: ["advice", "quotes", "motivation", "fact", "joke", "dadjoke"] },
   { id: "sports", title: "Sports", commands: ["football", "scores", "standings", "fixtures", "players"] },
   { id: "movies", title: "Films & séries", commands: ["moviesearch", "moviedetail", "tvsearch", "tvdetail", "trailer"] },
@@ -27,7 +27,7 @@ const CATEGORIES = [
 const ACTIVE_COMMANDS = new Set([
   "menu", "help", "ping", "info", "findcmd", "alive", "time", "calc",
   "reverse", "uppercase", "lowercase", "wordcount", "base64", "unbase64",
-  "binary", "random", "dictionary", "emoji", "rps", "riddle", "quiz"
+  "binary", "random", "dictionary", "emoji", "rps", "riddle", "quiz", "joke", "motivation", "fact", "advice", "choose", "roll", "coin"
 ]);
 if (process.env.AI_API_KEY) ACTIVE_COMMANDS.add("ai");
 
