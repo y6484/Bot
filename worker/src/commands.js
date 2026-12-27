@@ -4,6 +4,7 @@ const { renderMenu, searchCommands } = require("./command-catalog");
 const { calculate, formatTime } = require("./utilities");
 const tools = require("./text-tools");
 const { askAI } = require("./ai");
+const fun = require("./fun-tools");
 
 const startedAt = Date.now();
 const MAX_REPLY_LENGTH = 3500;
@@ -61,6 +62,19 @@ const COMMANDS = {
     return "🎮 Toi : " + choice + " · Moi : " + bot + "\n" + outcome;
   },
   "!riddle": () => "🧩 Devinette : qu'est-ce qui a des aiguilles mais ne coud pas ?\nRéponse : une horloge.",
+  "!joke": () => "😄 " + fun.joke(),
+  "!motivation": () => "🌟 " + fun.motivation(),
+  "!fact": () => "💡 " + fun.fact(),
+  "!advice": () => "🧭 " + fun.advice(),
+  "!choose": (args) => {
+    try { return "🎯 Mon choix : " + fun.choose(args.join(" ").split("|")); }
+    catch (error) { return "⚠️ " + error.message; }
+  },
+  "!roll": (args) => {
+    try { return "🎲 Résultat : " + fun.dice(args[0] || 6); }
+    catch (error) { return "⚠️ " + error.message; }
+  },
+  "!coin": () => "🪙 " + fun.coin(),
   "!quiz": (args) => {
     const answer = args.join(" ").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (!answer) return "❓ Quiz : quelle planète est surnommée la planète rouge ? Réponds avec !quiz mars";
