@@ -10,7 +10,9 @@ function getConfig(env = process.env) {
   const model = String(env.AI_MODEL || "gpt-4o-mini").trim();
   let parsed;
   try { parsed = new URL(baseUrl); } catch { throw new Error("AI_BASE_URL doit être une URL valide."); }
-  if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash) {\n    throw new Error("AI_BASE_URL doit être une URL HTTPS sans identifiants, paramètres ni fragment.");\n  }
+  if (parsed.protocol !== "https:" || parsed.username || parsed.password || parsed.search || parsed.hash) {
+    throw new Error("AI_BASE_URL doit être une URL HTTPS sans identifiants, paramètres ni fragment.");
+  }
   if (!apiKey) return null;
   if (!model || model.length > 100) throw new Error("AI_MODEL invalide.");
   return { apiKey, baseUrl, model };
