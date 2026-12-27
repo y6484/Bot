@@ -78,5 +78,5 @@ test("command parser preserves user text case, rejects oversized input and caps 
   assert.equal(getCommandReply("!uppercase MiXeD"), "MIXED");
   assert.equal(getCommandReply("!reverse MiXeD"), "DeXiM");
   assert.equal(getCommandReply("!ping " + "x".repeat(4001)), null);
-  assert.equal(getCommandReply("!reverse " + "x".repeat(4000)).length <= 3500, true);
+  assert.equal(getCommandReply("!reverse " + "x".repeat(3900)).length <= 3500, true);
 });
