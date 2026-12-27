@@ -46,7 +46,7 @@ function decryptText(serialized, key) {
 }
 
 function safeFileName(file) {
-  return String(file).replace(/\\//g, "__").replace(/:/g, "-");
+  return String(file).replace(/\//g, "__").replace(/:/g, "-");
 }
 
 function createSerialQueue() {
