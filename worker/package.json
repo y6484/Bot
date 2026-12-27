@@ -6,7 +6,8 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/session-manager.js"
+    "check": "node --check src/server.js && node --check src/session-manager.js && node --check src/commands.js",
+    "test": "node --test src/*.test.js"
   },
   "engines": {
     "node": ">=20"
