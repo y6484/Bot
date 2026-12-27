@@ -30,7 +30,7 @@ const COMMANDS = {
   "!titlecase": (args) => args.length ? tools.titleCase(args.join(" ")) : "Utilisation : !titlecase ton texte",
   "!initials": (args) => args.length ? "🔠 " + tools.initials(args.join(" ")) : "Utilisation : !initials prénom nom",
   "!unaccent": (args) => args.length ? tools.removeAccents(args.join(" ")) : "Utilisation : !unaccent texte accentué",
-  "!slugify": (args) => args.length ? tools.slugify(args.join(" ")) : "Utilisation : !slugify Titre de page
+  "!slugify": (args) => args.length ? tools.slugify(args.join(" ")) : "Utilisation : !slugify Titre de page",
   "!base64": (args) => {
     try { return "🔐 " + tools.encodeBase64(args.join(" ")); }
     catch (error) { return "⚠️ " + error.message; }
