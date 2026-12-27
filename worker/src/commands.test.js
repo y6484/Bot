@@ -44,3 +44,10 @@ test("catalog categories and command names are unique and active commands exist"
   }
   assert.equal(renderMenu("ai").includes("Intelligence artificielle"), true);
 });
+
+test("executes safe utility commands", () => {
+  assert.match(getCommandReply("!calc 2 + 3 * 4"), /14/);
+  assert.match(getCommandReply("!calc 1 / 0"), /Division par zéro/);
+  assert.match(getCommandReply("!time"), /UTC/);
+  assert.match(getCommandReply("!alive"), /fonctionne depuis/);
+});
