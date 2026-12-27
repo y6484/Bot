@@ -2,7 +2,6 @@
 
 // Inspired by the category layout supplied for EMPEREUR CRIMSON.
 // Only commands listed in ACTIVE_COMMANDS are executable today.
-// The rest are visible as planned entries, never advertised as working.
 const CATEGORIES = [
   { id: "general", title: "Général", commands: ["menu", "help", "ping", "info", "alive", "time", "profile", "notes", "reportbug", "findcmd"] },
   { id: "ai", title: "Intelligence artificielle", commands: ["ai", "gpt", "claude", "gemini", "summarize", "translate", "vision", "code", "factcheck", "aimemory"] },
@@ -13,7 +12,7 @@ const CATEGORIES = [
   { id: "audio", title: "Audio", commands: ["play", "bass", "deep", "nightcore", "slow", "fast", "robot", "soundmeme"] },
   { id: "group", title: "Gestion de groupe", commands: ["welcome", "goodbye", "antilink", "antispam", "warn", "warnings", "mute", "unmute", "tagadmins", "groupinfo"] },
   { id: "admin", title: "Administration", commands: ["settings", "language", "status", "maintenance", "ban", "unban", "auditlog", "backup"] },
-  { id: "utility", title: "Utilitaires", commands: ["calc", "calendar", "currency", "units", "weather", "qr", "barcode", "base64", "url"] },
+  { id: "utility", title: "Utilitaires", commands: ["calc", "calendar", "currency", "units", "weather", "qr", "barcode", "base64", "unbase64", "binary", "random", "reverse", "uppercase", "lowercase", "wordcount", "url"] },
   { id: "games", title: "Jeux", commands: ["quiz", "trivia", "riddle", "math", "rps", "tictactoe", "hangman", "sudoku"] },
   { id: "quotes", title: "Citations", commands: ["advice", "quotes", "motivation", "fact", "joke", "dadjoke"] },
   { id: "sports", title: "Sports", commands: ["football", "scores", "standings", "fixtures", "players"] },
@@ -25,7 +24,11 @@ const CATEGORIES = [
   { id: "owner", title: "Propriétaire", commands: ["owner", "sysinfo", "pluginstatus", "reload", "setbotname"] }
 ];
 
-const ACTIVE_COMMANDS = new Set(["menu", "help", "ping", "info", "findcmd", "alive", "time", "calc"]);
+const ACTIVE_COMMANDS = new Set([
+  "menu", "help", "ping", "info", "findcmd", "alive", "time", "calc",
+  "reverse", "uppercase", "lowercase", "wordcount", "base64", "unbase64",
+  "binary", "random", "dictionary", "emoji", "rps", "riddle", "quiz"
+]);
 
 function findCategory(id) {
   const key = String(id || "").toLowerCase().replace(/^!/, "");
@@ -39,22 +42,17 @@ function renderMenu(categoryId) {
     const category = findCategory(categoryId);
     if (!category) return null;
     return [
-      ...heading,
-      "📂 " + category.title,
-      "",
+      ...heading, "📂 " + category.title, "",
       ...category.commands.map((name) =>
         (ACTIVE_COMMANDS.has(name) ? "✅" : "🔜") + " !" + name
       ),
-      "",
-      "✅ Disponible maintenant · 🔜 En préparation",
+      "", "✅ Disponible maintenant · 🔜 En préparation",
       "Tape !menu pour toutes les catégories."
     ].join("\n");
   }
-
   return [
     ...heading,
-    "Sélectionne une catégorie avec !menu <catégorie> :",
-    "",
+    "Sélectionne une catégorie avec !menu <catégorie> :", "",
     ...CATEGORIES.map((category, index) =>
       String(index + 1).padStart(2, "0") + ". " + category.title +
       " — " + category.commands.length + " commandes"
@@ -62,8 +60,7 @@ function renderMenu(categoryId) {
     "",
     "Commandes actives : !menu · !help · !ping · !info · !findcmd",
     "Les commandes 🔜 sont au catalogue, mais pas encore activées.",
-    "━━━━━━━━━━━━━━━━━━",
-    "Exemple : !menu anime"
+    "━━━━━━━━━━━━━━━━━━", "Exemple : !menu anime"
   ].join("\n");
 }
 
@@ -71,8 +68,7 @@ function searchCommands(query) {
   const needle = String(query || "").trim().toLowerCase().replace(/^!/, "");
   if (!needle) return "Utilisation : !findcmd <nom de commande>";
   const matches = CATEGORIES.flatMap((category) =>
-    category.commands
-      .filter((name) => name.includes(needle))
+    category.commands.filter((name) => name.includes(needle))
       .map((name) => ({ name, category: category.title, active: ACTIVE_COMMANDS.has(name) }))
   );
   if (!matches.length) return "Aucune commande trouvée pour : " + needle;
@@ -81,7 +77,7 @@ function searchCommands(query) {
     ...matches.slice(0, 20).map((item) =>
       (item.active ? "✅" : "🔜") + " !" + item.name + " — " + item.category
     ),
-    matches.length > 20 ? "… et " + (matches.length - 20) + " autres." : "",
+    matches.length > 20 ? "… et " + matches.length - 20 + " autres." : "",
     "🔜 = prévue, pas encore disponible."
   ].filter(Boolean).join("\n");
 }
