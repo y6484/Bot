@@ -8,9 +8,9 @@ const { createCommandGuard } = require("./command-guard");
 const {
   default: makeWASocket,
   Browsers,
-  DisconnectReason,
-  useMultiFileAuthState
+  DisconnectReason
 } = require("@whiskeysockets/baileys");
+const { useEncryptedAuthState } = require("./encrypted-auth-state");
 
 const logger = pino({ level: process.env.LOG_LEVEL || "warn" });
 
@@ -59,7 +59,7 @@ class SessionManager {
       const authDirectory = tenantDirectory(this.root, tenantId);
       await fs.mkdir(authDirectory, { recursive: true, mode: 0o700 });
       await fs.chmod(authDirectory, 0o700);
-      const { state, saveCreds } = await useMultiFileAuthState(authDirectory);
+      const { state, saveCreds } = await useEncryptedAuthState(authDirectory);
       if (record.stopping || record.generation !== generation) return;
 
       const socket = makeWASocket({
