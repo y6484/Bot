@@ -12,7 +12,7 @@ Plateforme WhatsApp multi-utilisateurs en cours de construction. Le dépôt cont
 - Portail web bêta dans `/dashboard.html` : inscription, connexion, affichage de l'état WhatsApp et scan QR.
 - Page d'accueil avec accès au portail.
 - Menu catégorisé inspiré de la référence de commandes, sans reprendre l'identité d'un autre bot.
-- 31 commandes de texte et utilitaires actives, plus `!ai` optionnelle si une clé fournisseur privée est configurée.
+- 34 commandes actives, dont les commandes de groupe en lecture seule `!groupinfo`, `!admins` et `!membercount`, plus `!ai` optionnelle si une clé fournisseur privée est configurée.
 - Catalogue séparant explicitement les commandes disponibles des fonctions prévues.
 - Schéma PostgreSQL/Supabase avec profils, plans, abonnements, instances, préférences et RLS.
 - GitHub Actions pour les tests API, les contrôles de syntaxe et les tests worker.
