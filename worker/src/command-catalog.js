@@ -29,6 +29,7 @@ const ACTIVE_COMMANDS = new Set([
   "reverse", "uppercase", "lowercase", "wordcount", "base64", "unbase64",
   "binary", "random", "dictionary", "emoji", "rps", "riddle", "quiz"
 ]);
+if (process.env.AI_API_KEY) ACTIVE_COMMANDS.add("ai");
 
 function findCategory(id) {
   const key = String(id || "").toLowerCase().replace(/^!/, "");
