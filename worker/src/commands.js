@@ -70,11 +70,6 @@ const COMMANDS = {
     try { return "🎯 Mon choix : " + fun.choose(args.join(" ").split("|")); }
     catch (error) { return "⚠️ " + error.message; }
   },
-  "!roll": (args) => {
-    try { return "🎲 Résultat : " + fun.dice(args[0] || 6); }
-    catch (error) { return "⚠️ " + error.message; }
-  },
-  "!coin": () => "🪙 " + fun.coin(),
   "!quiz": (args) => {
     const answer = args.join(" ").toLocaleLowerCase("fr").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     if (!answer) return "❓ Quiz : quelle planète est surnommée la planète rouge ? Réponds avec !quiz mars";
