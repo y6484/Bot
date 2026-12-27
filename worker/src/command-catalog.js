@@ -18,7 +18,7 @@ const CATEGORIES = [
   { id: "sports", title: "Sports", commands: ["football", "scores", "standings", "fixtures", "players"] },
   { id: "movies", title: "Films & séries", commands: ["moviesearch", "moviedetail", "tvsearch", "tvdetail", "trailer"] },
   { id: "design", title: "Création & design", commands: ["logo", "textstyle", "poster", "wallpaper", "meme", "quoteimage"] },
-  { id: "stickers", title: "Stickers & réactions", commands: ["smeme", "emojimix", "brat", "attp", "reaction"] },
+  { id: "stickers", title: "Stickers & réactions", commands: ["smeme", "emojimix", "brat", "attp", "reaction", "emoji"] },
   { id: "news", title: "Actualités", commands: ["news", "technews", "animenews", "footballnews"] },
   { id: "account", title: "Compte & profil", commands: ["register", "balance", "level", "daily", "transactions"] },
   { id: "owner", title: "Propriétaire", commands: ["owner", "sysinfo", "pluginstatus", "reload", "setbotname"] }
