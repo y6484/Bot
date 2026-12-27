@@ -1,0 +1,172 @@
+"use strict";
+
+const crypto = require("node:crypto");
+const fs = require("node:fs/promises");
+const path = require("node:path");
+const pino = require("pino");
+const {
+  default: makeWASocket,
+  Browsers,
+  DisconnectReason,
+  useMultiFileAuthState
+} = require("@whiskeysockets/baileys");
+
+const logger = pino({ level: process.env.LOG_LEVEL || "warn" });
+
+function tenantDirectory(root, tenantId) {
+  // Never use a caller-provided identifier as a filesystem path.
+  const key = crypto.createHash("sha256").update(tenantId).digest("hex");
+  return path.join(root, key);
+}
+
+class SessionManager {
+  constructor(options = {}) {
+    this.root = path.resolve(options.root || process.env.SESSION_ROOT || "./data/sessions");
+    this.sessions = new Map();
+    this.reconnectDelayMs = Number(options.reconnectDelayMs || 3000);
+  }
+
+  async connect(tenantId) {
+    const current = this.sessions.get(tenantId);
+    if (current && ["connecting", "qr", "open"].includes(current.status)) {
+      return this.publicStatus(tenantId);
+    }
+
+    const record = current || {
+      status: "starting",
+      qr: null,
+      phone: null,
+      lastError: null,
+      socket: null,
+      reconnectTimer: null,
+      generation: 0,
+      stopping: false
+    };
+    record.stopping = false;
+    record.status = "connecting";
+    record.qr = null;
+    record.lastError = null;
+    record.generation += 1;
+    this.sessions.set(tenantId, record);
+
+    await this.startSocket(tenantId, record.generation);
+    return this.publicStatus(tenantId);
+  }
+
+  async startSocket(tenantId, generation) {
+    const record = this.sessions.get(tenantId);
+    if (!record || record.stopping || record.generation !== generation) return;
+
+    try {
+      await fs.mkdir(this.root, { recursive: true, mode: 0o700 });
+      const authDirectory = tenantDirectory(this.root, tenantId);
+      await fs.mkdir(authDirectory, { recursive: true, mode: 0o700 });
+      const { state, saveCreds } = await useMultiFileAuthState(authDirectory);
+
+      if (record.stopping || record.generation !== generation) return;
+
+      const socket = makeWASocket({
+        auth: state,
+        logger,
+        printQRInTerminal: false,
+        browser: Browsers.ubuntu("Chrome"),
+        markOnlineOnConnect: false,
+        syncFullHistory: false
+      });
+      record.socket = socket;
+      record.status = "connecting";
+
+      socket.ev.on("creds.update", saveCreds);
+      socket.ev.on("connection.update", async (update) => {
+        if (record.generation !== generation || record.stopping) return;
+
+        if (update.qr) {
+          record.qr = update.qr;
+          record.status = "qr";
+        }
+
+        if (update.connection === "open") {
+          record.status = "open";
+          record.qr = null;
+          record.lastError = null;
+          record.phone = socket.user?.id?.split(":")[0] || null;
+        }
+
+        if (update.connection === "close") {
+          const code = update.lastDisconnect?.error?.output?.statusCode;
+          record.socket = null;
+          record.qr = null;
+
+          if (code === DisconnectReason.loggedOut) {
+            record.status = "logged_out";
+            record.lastError = "Session WhatsApp déconnectée. Une nouvelle liaison est nécessaire.";
+            return;
+          }
+
+          record.status = "reconnecting";
+          record.lastError = code ? `Connexion interrompue (code ${code}).` : "Connexion interrompue.";
+          clearTimeout(record.reconnectTimer);
+          record.reconnectTimer = setTimeout(() => {
+            this.startSocket(tenantId, generation).catch((error) => {
+              record.status = "error";
+              record.lastError = error.message;
+            });
+          }, this.reconnectDelayMs);
+        }
+      });
+    } catch (error) {
+      record.status = "error";
+      record.lastError = error.message;
+      throw error;
+    }
+  }
+
+  publicStatus(tenantId) {
+    const record = this.sessions.get(tenantId);
+    if (!record) return { status: "not_connected", phone: null, qr: null, lastError: null };
+    return {
+      status: record.status,
+      phone: record.phone,
+      // QR is returned only by the authenticated internal API. Never log or persist it.
+      qr: record.qr,
+      lastError: record.lastError
+    };
+  }
+
+  async disconnect(tenantId) {
+    const record = this.sessions.get(tenantId);
+    if (record) {
+      record.stopping = true;
+      record.status = "disconnecting";
+      clearTimeout(record.reconnectTimer);
+      try {
+        if (record.socket) await record.socket.logout();
+      } catch {
+        // The local session is removed below even if WhatsApp is already unreachable.
+      }
+      record.socket = null;
+      this.sessions.delete(tenantId);
+    }
+
+    const authDirectory = tenantDirectory(this.root, tenantId);
+    await fs.rm(authDirectory, { recursive: true, force: true });
+    return { status: "disconnected" };
+  }
+
+  async closeAll() {
+    const ids = [...this.sessions.keys()];
+    await Promise.all(ids.map(async (tenantId) => {
+      const record = this.sessions.get(tenantId);
+      if (!record) return;
+      record.stopping = true;
+      clearTimeout(record.reconnectTimer);
+      try {
+        record.socket?.end(new Error("Worker shutting down"));
+      } catch {
+        // Best-effort graceful shutdown.
+      }
+    }));
+  }
+}
+
+module.exports = { SessionManager };
