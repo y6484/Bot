@@ -8,7 +8,8 @@ This is the first Baileys foundation for the multi-user platform. It runs as a *
 - Authenticated internal endpoints to connect, inspect status, and disconnect.
 - QR data is returned only by the protected internal API and is never logged.
 - Reconnection after temporary connection loss; logged-out credentials are cleared before a fresh pairing.
-- Initial `!menu`, `!help`, `!ping`, and `!info` text commands.
+- Categorized command catalog inspired by the supplied menu reference, with category views (for example `!menu anime` and `!menu ai`) and `!findcmd` search.
+- Only `!menu`, `!help`, `!ping`, `!info`, and `!findcmd` are executable in this milestone; 🔜 catalog entries are planned, not active.
 - Duplicate inbound event filtering, per-tenant API rate limits, and worker API access-control tests.
 - Tenant IDs are hashed before they are used in filesystem paths.
 - Session files and environment secrets are excluded from Git.
