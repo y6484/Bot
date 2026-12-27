@@ -14,7 +14,6 @@ const {
 const logger = pino({ level: process.env.LOG_LEVEL || "warn" });
 
 function tenantDirectory(root, tenantId) {
-  // Never use a caller-provided identifier as a filesystem path.
   const key = crypto.createHash("sha256").update(tenantId).digest("hex");
   return path.join(root, key);
 }
@@ -33,15 +32,11 @@ class SessionManager {
     }
 
     const record = current || {
-      status: "starting",
-      qr: null,
-      phone: null,
-      lastError: null,
-      socket: null,
-      reconnectTimer: null,
-      generation: 0,
-      stopping: false
+      status: "starting", qr: null, phone: null, lastError: null,
+      socket: null, reconnectTimer: null, generation: 0, stopping: false
     };
+    clearTimeout(record.reconnectTimer);
+    record.reconnectTimer = null;
     record.stopping = false;
     record.status = "connecting";
     record.qr = null;
@@ -62,26 +57,21 @@ class SessionManager {
       const authDirectory = tenantDirectory(this.root, tenantId);
       await fs.mkdir(authDirectory, { recursive: true, mode: 0o700 });
       const { state, saveCreds } = await useMultiFileAuthState(authDirectory);
-
       if (record.stopping || record.generation !== generation) return;
 
       const socket = makeWASocket({
-        auth: state,
-        logger,
-        printQRInTerminal: false,
+        auth: state, logger, printQRInTerminal: false,
         browser: Browsers.ubuntu("Chrome"),
-        markOnlineOnConnect: false,
-        syncFullHistory: false
+        markOnlineOnConnect: false, syncFullHistory: false
       });
       record.socket = socket;
       record.status = "connecting";
-
       socket.ev.on("creds.update", saveCreds);
+
       const seenMessages = new Set();
       socket.ev.on("messages.upsert", async ({ messages, type }) => {
         if (type !== "notify" || record.generation !== generation || record.stopping) return;
         const { extractText, getCommandReply } = require("./commands");
-
         for (const message of messages || []) {
           const key = message.key || {};
           if (key.fromMe || !key.remoteJid || key.remoteJid === "status@broadcast") continue;
@@ -89,10 +79,8 @@ class SessionManager {
           if (!messageId || seenMessages.has(messageId)) continue;
           seenMessages.add(messageId);
           if (seenMessages.size > 500) seenMessages.delete(seenMessages.values().next().value);
-
           const reply = getCommandReply(extractText(message));
           if (!reply) continue;
-
           try {
             await socket.sendMessage(key.remoteJid, { text: reply }, { quoted: message });
           } catch (error) {
@@ -103,35 +91,35 @@ class SessionManager {
 
       socket.ev.on("connection.update", async (update) => {
         if (record.generation !== generation || record.stopping) return;
-
         if (update.qr) {
           record.qr = update.qr;
           record.status = "qr";
         }
-
         if (update.connection === "open") {
           record.status = "open";
           record.qr = null;
           record.lastError = null;
           record.phone = socket.user?.id?.split(":")[0] || null;
         }
-
         if (update.connection === "close") {
           const code = update.lastDisconnect?.error?.output?.statusCode;
           record.socket = null;
           record.qr = null;
-
           if (code === DisconnectReason.loggedOut) {
             record.status = "logged_out";
             record.lastError = "Session WhatsApp déconnectée. Une nouvelle liaison est nécessaire.";
+            // A logged-out credential set cannot be reused for a fresh pairing.
+            await fs.rm(authDirectory, { recursive: true, force: true }).catch((error) => {
+              logger.warn({ err: error, tenant: tenantId }, "Could not clear logged-out credentials");
+            });
             return;
           }
-
           record.status = "reconnecting";
           record.lastError = code ? `Connexion interrompue (code ${code}).` : "Connexion interrompue.";
           clearTimeout(record.reconnectTimer);
           record.reconnectTimer = setTimeout(() => {
             this.startSocket(tenantId, generation).catch((error) => {
+              if (record.generation !== generation || record.stopping) return;
               record.status = "error";
               record.lastError = error.message;
             });
@@ -139,8 +127,10 @@ class SessionManager {
         }
       });
     } catch (error) {
-      record.status = "error";
-      record.lastError = error.message;
+      if (record.generation === generation && !record.stopping) {
+        record.status = "error";
+        record.lastError = error.message;
+      }
       throw error;
     }
   }
@@ -151,7 +141,7 @@ class SessionManager {
     return {
       status: record.status,
       phone: record.phone,
-      // QR is returned only by the authenticated internal API. Never log or persist it.
+      // Only the authenticated internal API may return pairing QR data.
       qr: record.qr,
       lastError: record.lastError
     };
@@ -162,27 +152,24 @@ class SessionManager {
     if (record) {
       record.stopping = true;
       record.status = "disconnecting";
+      record.generation += 1;
       clearTimeout(record.reconnectTimer);
       try {
         if (record.socket) await record.socket.logout();
       } catch {
-        // The local session is removed below even if WhatsApp is already unreachable.
+        // Remove local state even if WhatsApp is unreachable.
       }
       record.socket = null;
       this.sessions.delete(tenantId);
     }
-
-    const authDirectory = tenantDirectory(this.root, tenantId);
-    await fs.rm(authDirectory, { recursive: true, force: true });
+    await fs.rm(tenantDirectory(this.root, tenantId), { recursive: true, force: true });
     return { status: "disconnected" };
   }
 
   async closeAll() {
-    const ids = [...this.sessions.keys()];
-    await Promise.all(ids.map(async (tenantId) => {
-      const record = this.sessions.get(tenantId);
-      if (!record) return;
+    await Promise.all([...this.sessions.values()].map(async (record) => {
       record.stopping = true;
+      record.generation += 1;
       clearTimeout(record.reconnectTimer);
       try {
         record.socket?.end(new Error("Worker shutting down"));
