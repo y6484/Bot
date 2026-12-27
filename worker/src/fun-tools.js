@@ -30,21 +30,10 @@ function choose(options, random = Math.random) {
   if (values.length > 20) throw new Error("Maximum : 20 options.");
   return values[Math.floor(random() * values.length)];
 }
-function dice(sides = 6, random = Math.random) {
-  const count = Number(sides);
-  if (!Number.isSafeInteger(count) || count < 2 || count > 100) throw new Error("Utilisation : !roll [nombre de faces entre 2 et 100]");
-  return Math.floor(random() * count) + 1;
-}
-function coin(random = Math.random) {
-  return random() < 0.5 ? "Pile" : "Face";
-}
-
 module.exports = {
   joke: () => pick(JOKES),
   motivation: () => pick(MOTIVATION),
   fact: () => pick(FACTS),
   advice: () => pick(ADVICE),
-  choose,
-  dice,
-  coin
+  choose
 };
