@@ -1,31 +1,32 @@
 # EMPEREUR CRIMSON BOT
 
-Bot WhatsApp basé sur **WhatsApp Cloud API officielle de Meta**. Il répond aux messages entrants avec quelques commandes de base.
+Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta historique à la racine et introduit un **worker Baileys multi-utilisateurs** dans `worker/`.
 
-## Commandes
-- `!menu` / `!help` : afficher le menu
-- `!ping` : vérifier la réponse du bot
-- `!info` : informations sur le bot
-- Salutations : réponse automatique
+## État du projet
 
-## Déploiement sur Vercel
-1. Importer le dépôt GitHub `y6484/Bot` dans Vercel.
-2. Ajouter les variables d'environnement ci-dessous.
-3. Déployer le projet.
-4. Dans Meta for Developers > WhatsApp > Configuration, renseigner l'URL de webhook : `https://TON-DOMAINE/api/webhook`.
-5. Utiliser le même jeton de vérification et s'abonner au champ `messages`.
+- [x] Dépôt principal confirmé : `y6484/Bot`.
+- [x] Première branche de travail : `feat/baileys-multitenant-core`.
+- [x] Moteur de sessions Baileys isolées par utilisateur (première version).
+- [x] API interne protégée pour connecter, consulter et déconnecter une session.
+- [ ] Authentification et base de données des utilisateurs.
+- [ ] Interface web de scan QR et tableau de bord.
+- [ ] Stockage chiffré des identifiants et gestion multi-worker.
+- [ ] Commandes du bot, IA, outils de groupe, plans et administration.
 
-## Variables d'environnement
-- `WHATSAPP_VERIFY_TOKEN` : chaîne secrète choisie par toi, utilisée pour vérifier le webhook.
-- `META_APP_SECRET` : App Secret de ton application Meta (signature des requêtes).
-- `WHATSAPP_ACCESS_TOKEN` : jeton d'accès WhatsApp Cloud API.
-- `WHATSAPP_PHONE_NUMBER_ID` : identifiant du numéro WhatsApp Business fourni par Meta.
-- `GRAPH_API_VERSION` : facultatif, par défaut `v22.0`.
+## Worker Baileys
 
-**Ne publie jamais ces valeurs dans GitHub et ne les envoie pas dans le chat.** Mets-les uniquement dans les variables d'environnement Vercel.
+Le worker est un service Node.js persistant. Il ne doit pas être exécuté comme une fonction serverless Vercel, car les connexions WhatsApp et les sessions ont besoin d'un processus durable et d'un disque persistant.
 
-## Important
-- GitHub héberge le code source, pas le bot actif.
-- Vercel exécute le webhook à la demande ; ce modèle convient aux messages entrants et ne nécessite pas un processus qui tourne en permanence.
-- La connexion passe par le compte WhatsApp Business et les autorisations officielles Meta. Ce projet ne récupère pas de codes de connexion personnels et ne lie pas le compte WhatsApp d'une autre personne.
-- Le bot ne pourra envoyer des réponses qu'après configuration des identifiants Meta et du webhook.
+Consulte [worker/README.md](worker/README.md) pour l'installation, les variables d'environnement et les routes internes.
+
+## Sécurité
+
+- Ne jamais publier les secrets ni les fichiers de session dans Git.
+- Le navigateur ne doit jamais appeler directement l'API interne du worker.
+- Le backend devra authentifier chaque compte et déterminer lui-même son identifiant utilisateur.
+- La première version utilise le stockage multi-fichiers Baileys non chiffré : ne pas ouvrir les inscriptions publiques avant d'avoir mis en place un stockage chiffré et des contrôles de production.
+- Utiliser le bot de manière responsable, sans spam ni envois non sollicités.
+
+## Ancien webhook Meta
+
+Le fichier `api/webhook.js` et ses variables `WHATSAPP_*` restent présents à la racine pour ne pas supprimer l'ancien travail. Ils ne constituent pas le nouveau moteur Baileys.
