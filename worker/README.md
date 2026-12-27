@@ -1,0 +1,66 @@
+# EMPEREUR CRIMSON — Baileys Worker
+
+This is the first Baileys foundation for the multi-user platform. It runs as a **persistent Node.js service**, separate from the Vercel website/API.
+
+## What exists in this milestone
+
+- One isolated Baileys auth directory per tenant.
+- Authenticated internal endpoints to connect, inspect status, and disconnect.
+- QR data is returned only by the protected internal API and is never logged.
+- Reconnection after temporary connection loss.
+- Tenant IDs are hashed before they are used in filesystem paths.
+- Session files and environment secrets are excluded from Git.
+
+## Requirements
+
+- Node.js 20 or newer.
+- A persistent host with a durable private disk.
+- A private service secret shared only with the trusted platform backend.
+
+## Run
+
+From this directory:
+
+```sh
+npm install
+cp .env.example .env
+# Set PLATFORM_SERVICE_SECRET to a random value of at least 32 characters.
+npm run check
+npm start
+```
+
+The service listens on port 3001 by default. `GET /health` is a basic health check.
+
+## Internal API
+
+Every session endpoint requires both headers:
+
+- `x-platform-secret`: the private service secret.
+- `x-tenant-id`: the authenticated platform user's internal ID.
+
+Routes:
+
+- `POST /v1/session/connect` — start or resume that tenant's WhatsApp connection.
+- `GET /v1/session/status` — read connection state and the QR string while pairing.
+- `POST /v1/session/disconnect` — log out and remove that tenant's local auth files.
+
+Example (run only from a trusted backend, never from browser JavaScript):
+
+```sh
+curl -X POST http://localhost:3001/v1/session/connect \
+  -H "x-platform-secret: $PLATFORM_SERVICE_SECRET" \
+  -H "x-tenant-id: user_123"
+```
+
+## Important deployment and security notes
+
+1. **Do not deploy this worker as a Vercel serverless function.** Baileys needs a persistent process and stable storage.
+2. Keep the worker private behind a firewall/private network. The shared secret is an internal guard, not a substitute for user authentication in the public website.
+3. The web/API backend must authenticate each user, derive the tenant ID from its verified account session, and call this worker server-to-server. Never accept a tenant ID directly from an untrusted browser.
+4. Back up session storage securely. Baileys multi-file auth state is sensitive and is not encrypted by this first milestone; use encrypted persistent storage and strict filesystem access before opening public sign-ups.
+5. Add a distributed lock and shared session store before running more than one worker replica. This version is intended for a single worker instance.
+6. Use the library responsibly. Do not automate unsolicited bulk messages, spam, or attempts to bypass WhatsApp restrictions. Accounts can be restricted when unofficial clients are used.
+
+## Current limitations
+
+This is the session-engine foundation, not a finished public bot. There is not yet a user database, signup/login, billing, web QR screen, admin dashboard, group tools, or production-grade encrypted session storage. The existing root-level Vercel webhook remains untouched while this worker is developed separately.
