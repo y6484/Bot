@@ -39,7 +39,7 @@ function requirePlatformAccess(req, res, next) {
 function applyLimit(limiter) {
   return (req, res, next) => {
     const result = limiter(req.tenantId);
-    res.set("RateLimit-Limit", String(result.remaining + (result.allowed ? 0 : 1)));
+    res.set("RateLimit-Limit", String(result.limit));
     res.set("RateLimit-Remaining", String(result.remaining));
     if (!result.allowed) {
       res.set("Retry-After", String(result.retryAfterSeconds));
