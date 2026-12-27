@@ -5,6 +5,7 @@ on:
     paths:
       - "api/**"
       - "worker/**"
+      - "database/**"
       - "package.json"
       - ".github/workflows/worker.yml"
   pull_request:
