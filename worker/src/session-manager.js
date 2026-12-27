@@ -87,7 +87,12 @@ class SessionManager {
           const messageText = extractText(message);
           if (!messageText.startsWith("!")) continue;
           const senderId = key.participant || key.remoteJid;
-          if (!allowCommand(senderId)) continue;
+          const commandName = messageText.split(/\\s+/u, 1)[0].toLowerCase();
+          if (commandName === "!ai") {
+            if (!allowAICommand(senderId)) continue;
+          } else if (!allowCommand(senderId)) {
+            continue;
+          }
           const reply = await getCommandReplyAsync(messageText);
           if (!reply) continue;
           try {
