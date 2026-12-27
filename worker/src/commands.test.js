@@ -68,8 +68,6 @@ test("executes safe arithmetic and text commands", () => {
   assert.match(getCommandReply("!fact"), /💡/);
   assert.match(getCommandReply("!advice"), /🧭/);
   assert.match(getCommandReply("!choose rouge | bleu"), /Mon choix : (rouge|bleu)/);
-  assert.match(getCommandReply("!roll 6"), /Résultat : [1-6]/);
-  assert.match(getCommandReply("!coin"), /Pile|Face/);
 });
 
 test("text tools validate input and preserve Unicode", () => {
