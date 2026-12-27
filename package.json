@@ -5,7 +5,7 @@
   "description": "EMPEREUR CRIMSON public platform API and Baileys multi-user WhatsApp worker",
   "main": "api/webhook.js",
   "scripts": {
-    "test": "node --test api/platform/*.test.js && node --check api/platform/session.js && node --check api/webhook.js"
+    "test": "node --test api/platform/*.test.js database/*.test.js && node --check api/platform/session.js && node --check api/webhook.js"
   },
   "engines": {
     "node": "26.x"
