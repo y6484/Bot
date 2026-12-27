@@ -9,7 +9,7 @@ This is the first Baileys foundation for the multi-user platform. It runs as a *
 - QR data is returned only by the protected internal API and is never logged.
 - Reconnection after temporary connection loss; logged-out credentials are cleared before a fresh pairing.
 - Initial `!menu`, `!help`, `!ping`, and `!info` text commands.
-- Duplicate inbound event filtering and worker API access-control tests.
+- Duplicate inbound event filtering, per-tenant API rate limits, and worker API access-control tests.
 - Tenant IDs are hashed before they are used in filesystem paths.
 - Session files and environment secrets are excluded from Git.
 
@@ -36,7 +36,7 @@ The service listens on port 3001 by default. `GET /health` is a basic health che
 
 ## Internal API
 
-Every session endpoint requires both headers:
+Every session endpoint requires both headers and is rate-limited per tenant (connect/disconnect: 6 requests per minute; status: 60 requests per minute):
 
 - `x-platform-secret`: the private service secret.
 - `x-tenant-id`: the authenticated platform user's internal ID.
@@ -66,4 +66,4 @@ curl -X POST http://localhost:3001/v1/session/connect \
 
 ## Current limitations
 
-This is the session-engine foundation, not a finished public bot. A GitHub Actions workflow runs syntax checks and the command/API tests for changes under `worker/`. There is not yet a user database, signup/login, billing, web QR screen, admin dashboard, group tools, or production-grade encrypted session storage. The initial text commands are wired into inbound message events, but no real WhatsApp pairing or end-to-end send test has been performed yet. The existing root-level Vercel webhook remains untouched while this worker is developed separately.
+This is the session-engine foundation, not a finished public bot. A GitHub Actions workflow runs syntax checks and the command/API tests for changes under `worker/`, including rate-limit checks. There is not yet a user database, signup/login, billing, web QR screen, admin dashboard, group tools, or production-grade encrypted session storage. The initial text commands are wired into inbound message events, but no real WhatsApp pairing or end-to-end send test has been performed yet. The existing root-level Vercel webhook remains untouched while this worker is developed separately.
