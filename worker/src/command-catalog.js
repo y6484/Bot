@@ -25,7 +25,7 @@ const CATEGORIES = [
   { id: "owner", title: "Propriétaire", commands: ["owner", "sysinfo", "pluginstatus", "reload", "setbotname"] }
 ];
 
-const ACTIVE_COMMANDS = new Set(["menu", "help", "ping", "info", "findcmd"]);
+const ACTIVE_COMMANDS = new Set(["menu", "help", "ping", "info", "findcmd", "alive", "time", "calc"]);
 
 function findCategory(id) {
   const key = String(id || "").toLowerCase().replace(/^!/, "");
