@@ -4,20 +4,28 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 
 ## État du projet
 
-- [x] Dépôt principal confirmé : `y6484/Bot`.
-- [x] Première branche de travail : `feat/baileys-multitenant-core`.
-- [x] Moteur de sessions Baileys isolées par utilisateur (première version).
+- [x] Dépôt principal : `y6484/Bot`.
+- [x] Worker Node.js persistant avec sessions Baileys séparées par utilisateur.
 - [x] API interne protégée pour connecter, consulter et déconnecter une session.
-- [ ] Authentification et base de données des utilisateurs.
+- [x] Commandes initiales : `!menu`, `!help`, `!ping`, `!info`.
+- [x] Tests de commandes et workflow GitHub Actions.
+- [x] Brouillon du schéma PostgreSQL multi-utilisateurs avec RLS : [database/schema.sql](database/schema.sql).
+- [ ] Authentification publique intégrée au portail.
+- [ ] Stockage chiffré des identifiants Baileys et gestion multi-worker.
 - [ ] Interface web de scan QR et tableau de bord.
-- [ ] Stockage chiffré des identifiants et gestion multi-worker.
-- [ ] Commandes du bot, IA, outils de groupe, plans et administration.
+- [ ] Plans, facturation, commandes avancées, outils de groupe et administration.
 
 ## Worker Baileys
 
 Le worker est un service Node.js persistant. Il ne doit pas être exécuté comme une fonction serverless Vercel, car les connexions WhatsApp et les sessions ont besoin d'un processus durable et d'un disque persistant.
 
 Consulte [worker/README.md](worker/README.md) pour l'installation, les variables d'environnement et les routes internes.
+
+## Base de données
+
+`database/schema.sql` est un schéma de départ prévu pour Supabase/PostgreSQL. Il contient les profils, les plans, les abonnements, les connexions WhatsApp (métadonnées uniquement), les préférences et le journal d'utilisation avec RLS.
+
+Le projet Supabase nommé `empereur-chat` est actuellement en pause. Le schéma n'a pas été appliqué à une base de données.
 
 ## Sécurité
 
