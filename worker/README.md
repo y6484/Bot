@@ -10,7 +10,7 @@ This is the first Baileys foundation for the multi-user platform. It runs as a *
 - Reconnection after temporary connection loss; logged-out credentials are cleared before a fresh pairing.
 - Categorized command catalog inspired by the supplied menu reference, with category views (for example `!menu anime` and `!menu ai`) and `!findcmd` search.
 - Active commands include menu/help, ping/info, uptime/time, safe calculator, text transforms and word count, Base64 and binary conversion, random number, small French dictionary, emoji lookup, rock-paper-scissors, riddle, and quiz. 🔜 catalog entries are planned, not active.
-- Duplicate inbound event filtering, per-tenant API rate limits, and worker API access-control tests.
+- Optional `!ai` command using an OpenAI-compatible HTTPS endpoint. It is shown as active only when `AI_API_KEY` is configured; provider keys stay in private server environment variables.\n- Per-sender command cooldowns, duplicate inbound event filtering, per-tenant API rate limits, and worker API access-control tests.
 - Tenant IDs are hashed before they are used in filesystem paths.
 - Session files and environment secrets are excluded from Git.
 
@@ -27,7 +27,7 @@ From this directory:
 ```sh
 npm install
 cp .env.example .env
-# Set PLATFORM_SERVICE_SECRET to a random value of at least 32 characters.
+# Set PLATFORM_SERVICE_SECRET to a random value of at least 32 characters.\n# Optional: set AI_API_KEY, AI_BASE_URL and AI_MODEL to enable !ai.
 npm run check
 npm test
 npm start
@@ -67,4 +67,4 @@ curl -X POST http://localhost:3001/v1/session/connect \
 
 ## Current limitations
 
-This is the session-engine foundation, not a finished public bot. A GitHub Actions workflow runs syntax checks and the command/API tests for changes under `worker/`, including rate-limit checks. There is not yet a user database, signup/login, billing, web QR screen, admin dashboard, group tools, or production-grade encrypted session storage. The initial text commands are wired into inbound message events, but no real WhatsApp pairing or end-to-end send test has been performed yet. The existing root-level Vercel webhook remains untouched while this worker is developed separately.
+This is the session-engine foundation, not a finished public bot. A GitHub Actions workflow runs syntax checks and the command/API tests for changes under `worker/`, including rate-limit checks. There is not yet a user database, signup/login, billing, web QR screen, admin dashboard, group tools, or production-grade encrypted session storage. The optional AI command is disabled until a private provider key is configured. The initial text commands are wired into inbound message events, but no real WhatsApp pairing or end-to-end send test has been performed yet. The existing root-level Vercel webhook remains untouched while this worker is developed separately.
