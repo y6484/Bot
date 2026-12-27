@@ -1,18 +1,13 @@
 "use strict";
 
+const { renderMenu, searchCommands } = require("./command-catalog");
+
 const COMMANDS = {
-  "!menu": () => [
-    "👑 EMPEREUR CRIMSON",
-    "",
-    "!menu — afficher les commandes",
-    "!ping — vérifier que le bot répond",
-    "!info — informations sur le bot",
-    "",
-    "D'autres fonctions arriveront dans les prochaines versions."
-  ].join("\n"),
-  "!help": () => COMMANDS["!menu"](),
+  "!menu": (args) => renderMenu(args[0]),
+  "!help": () => renderMenu(),
   "!ping": () => "🏓 Pong ! EMPEREUR CRIMSON est en ligne.",
-  "!info": () => "👑 EMPEREUR CRIMSON — assistant WhatsApp multi-fonctions en développement."
+  "!info": () => "👑 EMPEREUR CRIMSON — bot WhatsApp multi-utilisateurs en développement.",
+  "!findcmd": (args) => searchCommands(args.join(" "))
 };
 
 function extractText(message) {
@@ -27,8 +22,9 @@ function extractText(message) {
 }
 
 function getCommandReply(text) {
-  const command = String(text || "").trim().toLowerCase().split(/\s+/, 1)[0];
-  return COMMANDS[command] ? COMMANDS[command]() : null;
+  const parts = String(text || "").trim().toLowerCase().split(/\s+/);
+  const command = parts.shift();
+  return COMMANDS[command] ? COMMANDS[command](parts) : null;
 }
 
 module.exports = { extractText, getCommandReply };
