@@ -58,7 +58,7 @@ function renderMenu(categoryId) {
       " — " + category.commands.length + " commandes"
     ),
     "",
-    "Commandes actives : !menu · !help · !ping · !info · !findcmd",
+    "Commandes actives : !menu · !help · !ping · !calc · !reverse · !base64 · !quiz et autres.",
     "Les commandes 🔜 sont au catalogue, mais pas encore activées.",
     "━━━━━━━━━━━━━━━━━━", "Exemple : !menu anime"
   ].join("\n");
