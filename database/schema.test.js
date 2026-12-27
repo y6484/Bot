@@ -12,7 +12,8 @@ test("profile signup trigger uses a valid dollar-quoted function body", () => {
 });
 
 test("new accounts receive the seeded free plan automatically", () => {
-  assert.match(schema, /insert into public\\.subscriptions \\(user_id, plan_key, status, starts_at\\)[\\s\\S]*?select new\\.id, 'free', 'active', now\\(\\)/i);
+  assert.ok(schema.includes("insert into public.subscriptions (user_id, plan_key, status, starts_at)"));
+  assert.ok(schema.includes("select new.id, 'free', 'active', now()"));
 });
 
 test("every application table has row-level security enabled", () => {
