@@ -54,6 +54,11 @@ test("executes safe arithmetic and text commands", () => {
   assert.equal(getCommandReply("!uppercase Bonjour monde"), "BONJOUR MONDE");
   assert.equal(getCommandReply("!lowercase BONJOUR"), "bonjour");
   assert.match(getCommandReply("!wordcount un deux trois"), /3 mot/);
+  assert.match(getCommandReply("!charcount été 😀"), /6 caractère/);
+  assert.equal(getCommandReply("!titlecase bonjour LE monde"), "Bonjour Le Monde");
+  assert.equal(getCommandReply("!initials jean-paul sartre"), "JPS");
+  assert.equal(getCommandReply("!unaccent été déjà"), "ete deja");
+  assert.equal(getCommandReply("!slugify L'été à Paris !"), "l-ete-a-paris");
   assert.equal(getCommandReply("!base64 salut"), "🔐 c2FsdXQ=");
   assert.equal(getCommandReply("!unbase64 c2FsdXQ="), "🔓 salut");
   assert.match(getCommandReply("!binary A"), /01000001/);
@@ -73,6 +78,11 @@ test("executes safe arithmetic and text commands", () => {
 test("text tools validate input and preserve Unicode", () => {
   assert.equal(tools.reverseText("été 😀"), "😀 été");
   assert.equal(tools.countWords("  un   deux\n trois "), 3);
+  assert.equal(tools.countCharacters("été 😀"), 5);
+  assert.equal(tools.titleCase("bonjour LE monde"), "Bonjour Le Monde");
+  assert.equal(tools.initials("jean-paul sartre"), "JPS");
+  assert.equal(tools.removeAccents("été déjà"), "ete deja");
+  assert.equal(tools.slugify("L'été à Paris !"), "l-ete-a-paris");
   assert.equal(tools.decodeBase64(tools.encodeBase64("été 😀")), "été 😀");
   assert.throws(() => tools.decodeBase64("%%%"));
   assert.throws(() => tools.toBinary("x".repeat(201)));
