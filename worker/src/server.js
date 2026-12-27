@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 const express = require("express");
 const { SessionManager } = require("./session-manager");
 const { createRateLimiter } = require("./rate-limit");
+const { parseEncryptionKey } = require("./encrypted-auth-state");
 
 const app = express();
 const manager = new SessionManager();
@@ -81,6 +82,11 @@ app.post("/v1/session/disconnect", requirePlatformAccess, applyLimit(disconnectL
 if (require.main === module) {
   if (SERVICE_SECRET.length < 32) {
     console.error("PLATFORM_SERVICE_SECRET must contain at least 32 characters.");
+    process.exit(1);
+  }
+  try { parseEncryptionKey(process.env.SESSION_ENCRYPTION_KEY); }
+  catch (error) {
+    console.error(error.message);
     process.exit(1);
   }
 
