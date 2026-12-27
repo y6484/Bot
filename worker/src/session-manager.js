@@ -11,6 +11,7 @@ const {
   DisconnectReason
 } = require("@whiskeysockets/baileys");
 const { useEncryptedAuthState } = require("./encrypted-auth-state");
+const { getGroupCommandReply } = require("./group-tools");
 
 const logger = pino({ level: process.env.LOG_LEVEL || "warn" });
 
@@ -97,6 +98,15 @@ class SessionManager {
           if (commandName === "!ai") {
             if (!allowAICommand(senderId)) continue;
           } else if (!allowCommand(senderId)) {
+            continue;
+          }
+          const groupReply = await getGroupCommandReply(socket, key.remoteJid, messageText);
+          if (groupReply) {
+            try {
+              await socket.sendMessage(key.remoteJid, { text: groupReply.text, mentions: groupReply.mentions }, { quoted: message });
+            } catch (error) {
+              logger.warn({ err: error, tenant: tenantId }, "Could not send group command reply");
+            }
             continue;
           }
           const reply = await getCommandReplyAsync(messageText);
