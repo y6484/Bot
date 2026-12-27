@@ -73,7 +73,7 @@ class SessionManager {
       const allowCommand = createCommandGuard({ cooldownMs: 2000, maxEntries: 2000 });
       socket.ev.on("messages.upsert", async ({ messages, type }) => {
         if (type !== "notify" || record.generation !== generation || record.stopping) return;
-        const { extractText, getCommandReply } = require("./commands");
+        const { extractText, getCommandReplyAsync } = require("./commands");
         for (const message of messages || []) {
           const key = message.key || {};
           if (key.fromMe || !key.remoteJid || key.remoteJid === "status@broadcast") continue;
@@ -85,7 +85,7 @@ class SessionManager {
           if (!messageText.startsWith("!")) continue;
           const senderId = key.participant || key.remoteJid;
           if (!allowCommand(senderId)) continue;
-          const reply = getCommandReply(messageText);
+          const reply = await getCommandReplyAsync(messageText);
           if (!reply) continue;
           try {
             await socket.sendMessage(key.remoteJid, { text: reply }, { quoted: message });
