@@ -72,7 +72,7 @@ class SessionManager {
       socket.ev.on("creds.update", saveCreds);
 
       const seenMessages = new Set();
-      const allowCommand = createCommandGuard({ cooldownMs: 2000, maxEntries: 2000 });
+      const allowCommand = createCommandGuard({ cooldownMs: 2000, maxEntries: 2000 });\n      const allowAICommand = createCommandGuard({ cooldownMs: 15000, maxEntries: 2000 });
       socket.ev.on("messages.upsert", async ({ messages, type }) => {
         if (type !== "notify" || record.generation !== generation || record.stopping) return;
         const { extractText, getCommandReplyAsync } = require("./commands");
