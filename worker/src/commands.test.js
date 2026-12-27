@@ -15,7 +15,7 @@ test("supports only the commands actually implemented", () => {
   assert.match(getCommandReply("!menu"), /EMPEREUR CRIMSON/);
   assert.match(getCommandReply("!ping"), /Pong/);
   assert.match(getCommandReply("!info"), /EMPEREUR CRIMSON/);
-  assert.match(getCommandReply("!help"), /catégories/);
+  assert.match(getCommandReply("!help"), /catégorie/);
   assert.equal(getCommandReply("!ai bonjour"), null);
   assert.equal(getCommandReply("unknown"), null);
 });
