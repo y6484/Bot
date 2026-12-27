@@ -8,7 +8,7 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 - [x] API interne protégée pour connecter, consulter et déconnecter une session.
 - [x] Menu catégorisé inspiré de la référence fournie : catégories, sous-menus `!menu anime` / `!menu ai` et recherche `!findcmd`.
 - [x] Catalogue de commandes avec distinction visible entre fonctions actives et fonctions prévues.
-- [x] Commandes actives : `!menu`, `!help`, `!ping`, `!info`, `!findcmd`, `!alive`, `!time` (UTC) et `!calc` (analyse arithmétique sûre).
+- [x] Commandes actives : menu/aide, ping/info, recherche de commandes, calcul, outils de texte (retourner, majuscules/minuscules, compter les mots), encodage Base64/binaire, nombre aléatoire, mini-dictionnaire, emoji, pierre-feuille-ciseaux, devinette et quiz.
 - [x] API Vercel de passerelle : vérifie un jeton Supabase Auth et dérive l'identifiant du compte côté serveur.
 - [x] Brouillon PostgreSQL avec profils, plans, abonnements, connexions, préférences et RLS.
 - [x] Workflow GitHub Actions pour tester l'API et le worker.
