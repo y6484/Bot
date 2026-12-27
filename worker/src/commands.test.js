@@ -62,7 +62,14 @@ test("executes safe arithmetic and text commands", () => {
   assert.match(getCommandReply("!rps pierre"), /Toi : pierre/);
   assert.match(getCommandReply("!riddle"), /horloge/);
   assert.match(getCommandReply("!quiz"), /planète rouge/);
-  assert.match(getCommandReply("!quiz mars"), /Bonne réponse/);\n  assert.match(getCommandReply("!joke"), /😄/);\n  assert.match(getCommandReply("!motivation"), /🌟/);\n  assert.match(getCommandReply("!fact"), /💡/);\n  assert.match(getCommandReply("!advice"), /🧭/);\n  assert.match(getCommandReply("!choose rouge | bleu"), /Mon choix : (rouge|bleu)/);\n  assert.match(getCommandReply("!roll 6"), /Résultat : [1-6]/);\n  assert.match(getCommandReply("!coin"), /Pile|Face/);
+  assert.match(getCommandReply("!quiz mars"), /Bonne réponse/);
+  assert.match(getCommandReply("!joke"), /😄/);
+  assert.match(getCommandReply("!motivation"), /🌟/);
+  assert.match(getCommandReply("!fact"), /💡/);
+  assert.match(getCommandReply("!advice"), /🧭/);
+  assert.match(getCommandReply("!choose rouge | bleu"), /Mon choix : (rouge|bleu)/);
+  assert.match(getCommandReply("!roll 6"), /Résultat : [1-6]/);
+  assert.match(getCommandReply("!coin"), /Pile|Face/);
 });
 
 test("text tools validate input and preserve Unicode", () => {
