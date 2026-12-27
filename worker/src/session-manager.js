@@ -4,6 +4,7 @@ const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 const pino = require("pino");
+const { createCommandGuard } = require("./command-guard");
 const {
   default: makeWASocket,
   Browsers,
@@ -69,6 +70,7 @@ class SessionManager {
       socket.ev.on("creds.update", saveCreds);
 
       const seenMessages = new Set();
+      const allowCommand = createCommandGuard({ cooldownMs: 2000, maxEntries: 2000 });
       socket.ev.on("messages.upsert", async ({ messages, type }) => {
         if (type !== "notify" || record.generation !== generation || record.stopping) return;
         const { extractText, getCommandReply } = require("./commands");
@@ -79,7 +81,11 @@ class SessionManager {
           if (!messageId || seenMessages.has(messageId)) continue;
           seenMessages.add(messageId);
           if (seenMessages.size > 500) seenMessages.delete(seenMessages.values().next().value);
-          const reply = getCommandReply(extractText(message));
+          const messageText = extractText(message);
+          if (!messageText.startsWith("!")) continue;
+          const senderId = key.participant || key.remoteJid;
+          if (!allowCommand(senderId)) continue;
+          const reply = getCommandReply(messageText);
           if (!reply) continue;
           try {
             await socket.sendMessage(key.remoteJid, { text: reply }, { quoted: message });
