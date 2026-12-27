@@ -95,4 +95,16 @@ async function getCommandReplyAsync(text) {
   }
 }
 
-function getCommandReply(text) {\n  const source = String(text || "").trim();\n  if (!source || source.length > 4000) return null;\n  const command = source.split(/\\s+/)[0].toLowerCase();\n  if (command === "!ai") return "La commande !ai est asynchrone. Utilise le gestionnaire de messages du worker.";\n  const parts = source.split(/\\s+/);\n  const name = parts.shift().toLowerCase();\n  if (!Object.hasOwn(COMMANDS, name)) return null;\n  try { return String(COMMANDS[name](parts) ?? "").slice(0, MAX_REPLY_LENGTH); }\n  catch { return "⚠️ Une erreur est survenue pendant cette commande."; }\n}\n\nmodule.exports = { extractText, getCommandReply, getCommandReplyAsync };
+function getCommandReply(text) {
+  const source = String(text || "").trim();
+  if (!source || source.length > 4000) return null;
+  const command = source.split(/\s+/)[0].toLowerCase();
+  if (command === "!ai") return "La commande !ai est asynchrone. Utilise le gestionnaire de messages du worker.";
+  const parts = source.split(/\s+/);
+  const name = parts.shift().toLowerCase();
+  if (!Object.hasOwn(COMMANDS, name)) return null;
+  try { return String(COMMANDS[name](parts) ?? "").slice(0, MAX_REPLY_LENGTH); }
+  catch { return "⚠️ Une erreur est survenue pendant cette commande."; }
+}
+
+module.exports = { extractText, getCommandReply, getCommandReplyAsync };
