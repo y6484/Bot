@@ -3,6 +3,7 @@
 const { renderMenu, searchCommands } = require("./command-catalog");
 const { calculate, formatTime } = require("./utilities");
 const tools = require("./text-tools");
+const { askAI } = require("./ai");
 
 const startedAt = Date.now();
 const MAX_REPLY_LENGTH = 3500;
@@ -78,11 +79,12 @@ function extractText(message) {
   ).trim();
 }
 
-function getCommandReply(text) {
+async function getCommandReplyAsync(text) {
   const source = String(text || "").trim();
   if (!source || source.length > 4000) return null;
   const parts = source.split(/\s+/);
   const command = parts.shift().toLowerCase();
+  if (command === "!ai") return String(await askAI(parts.join(" "))).slice(0, MAX_REPLY_LENGTH);
   if (!Object.hasOwn(COMMANDS, command)) return null;
   try {
     const reply = COMMANDS[command](parts);
@@ -93,4 +95,4 @@ function getCommandReply(text) {
   }
 }
 
-module.exports = { extractText, getCommandReply };
+function getCommandReply(text) {\n  const source = String(text || "").trim();\n  if (!source || source.length > 4000) return null;\n  const command = source.split(/\\s+/)[0].toLowerCase();\n  if (command === "!ai") return "La commande !ai est asynchrone. Utilise le gestionnaire de messages du worker.";\n  const parts = source.split(/\\s+/);\n  const name = parts.shift().toLowerCase();\n  if (!Object.hasOwn(COMMANDS, name)) return null;\n  try { return String(COMMANDS[name](parts) ?? "").slice(0, MAX_REPLY_LENGTH); }\n  catch { return "⚠️ Une erreur est survenue pendant cette commande."; }\n}\n\nmodule.exports = { extractText, getCommandReply, getCommandReplyAsync };
