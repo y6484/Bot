@@ -6,7 +6,8 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 
 - [x] Worker Node.js persistant avec sessions Baileys séparées par utilisateur.
 - [x] API interne protégée pour connecter, consulter et déconnecter une session.
-- [x] Menu catégorisé inspiré de la référence fournie : catégories, sous-menus `!menu anime` / `!menu ai` et recherche `!findcmd`.\n- [x] Commande IA optionnelle `!ai` via un fournisseur compatible OpenAI, activable avec une clé privée côté serveur.
+- [x] Menu catégorisé inspiré de la référence fournie : catégories, sous-menus `!menu anime` / `!menu ai` et recherche `!findcmd`.
+- [x] Commande IA optionnelle `!ai` via un fournisseur compatible OpenAI, activable avec une clé privée côté serveur.
 - [x] Catalogue de commandes avec distinction visible entre fonctions actives et fonctions prévues.
 - [x] Commandes actives : menu/aide, ping/info, recherche de commandes, calcul, outils de texte (retourner, majuscules/minuscules, compter les mots), encodage Base64/binaire, nombre aléatoire, mini-dictionnaire, emoji, pierre-feuille-ciseaux, devinette et quiz.
 - [x] API Vercel de passerelle : vérifie un jeton Supabase Auth et dérive l'identifiant du compte côté serveur.
