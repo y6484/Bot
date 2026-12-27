@@ -59,9 +59,11 @@ const COMMANDS = {
       ((choice === "pierre" && bot === "ciseaux") ||
        (choice === "feuille" && bot === "pierre") ||
        (choice === "ciseaux" && bot === "feuille")) ? "Tu gagnes !" : "Je gagne !";
-    return "🎮 Toi : " + choice + " · Moi : " + bot + "\n" + outcome;
+    return "🎮 Toi : " + choice + " · Moi : " + bot + "
+" + outcome;
   },
-  "!riddle": () => "🧩 Devinette : qu'est-ce qui a des aiguilles mais ne coud pas ?\nRéponse : une horloge.",
+  "!riddle": () => "🧩 Devinette : qu'est-ce qui a des aiguilles mais ne coud pas ?
+Réponse : une horloge.",
   "!joke": () => "😄 " + fun.joke(),
   "!motivation": () => "🌟 " + fun.motivation(),
   "!fact": () => "💡 " + fun.fact(),
@@ -117,7 +119,13 @@ function getCommandReply(text) {
   const parts = source.split(/\s+/);
   const name = parts.shift().toLowerCase();
   if (!Object.hasOwn(COMMANDS, name)) return null;
-  try {\n    const reply = COMMANDS[name](parts);\n    if (reply == null) return null;\n    return String(reply).slice(0, MAX_REPLY_LENGTH);\n  } catch {\n    return "⚠️ Une erreur est survenue pendant cette commande.";\n  }
+  try {
+    const reply = COMMANDS[name](parts);
+    if (reply == null) return null;
+    return String(reply).slice(0, MAX_REPLY_LENGTH);
+  } catch {
+    return "⚠️ Une erreur est survenue pendant cette commande.";
+  }
 }
 
 module.exports = { extractText, getCommandReply, getCommandReplyAsync };
