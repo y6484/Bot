@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#100b20">
+  <title>EMPEREUR CRIMSON — Espace membre</title>
+  <style>
+    :root{color-scheme:dark;--bg:#100b20;--panel:#1b1429;--line:#49345e;--accent:#a855f7;--muted:#c5b8d5;--good:#86efac;--bad:#fca5a5}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px;background:radial-gradient(circle at 15% 0,#39214f,var(--bg) 55%);color:#fff;font:15px system-ui,sans-serif}
+    main{width:min(100%,760px);margin:0 auto}.top{text-align:center;padding:24px 12px}.crown{font-size:42px}h1{margin:8px 0;color:#e9d5ff;font-size:clamp(26px,6vw,38px)}p{color:var(--muted);line-height:1.55}
+    .panel{margin:16px 0;padding:22px;border:1px solid var(--line);border-radius:18px;background:#1b1429eF;box-shadow:0 18px 50px #0005}
+    h2{margin:0 0 14px;font-size:19px}label{display:block;margin:12px 0 6px;color:#e9ddf5}input{width:100%;padding:13px;border:1px solid #59416f;border-radius:10px;background:#100b20;color:#fff;font:inherit}
+    button{border:0;border-radius:10px;padding:12px 16px;margin:8px 8px 0 0;background:var(--accent);color:white;font-weight:700;font:inherit;cursor:pointer}button.secondary{background:#39264e;border:1px solid #684b82}button.danger{background:#7f1d1d}button:disabled{opacity:.5;cursor:not-allowed}
+    .row{display:flex;flex-wrap:wrap;gap:8px}.status{display:inline-block;padding:7px 12px;border-radius:30px;background:#263d32;color:var(--good);font-weight:700}.muted{color:var(--muted)}#notice{min-height:24px;margin-top:12px;color:#fcd34d}#qr-wrap{display:none;margin:18px auto;padding:16px;width:max-content;max-width:100%;background:#fff;border-radius:14px;text-align:center}#qr{display:block;max-width:100%;height:auto}#qr-help{color:#222;font-size:13px;margin:8px 0 0}#account{overflow-wrap:anywhere}footer{text-align:center;color:#9989aa;padding:20px;font-size:13px}
+    @media(max-width:520px){body{padding:12px}.panel{padding:17px}.row button{flex:1}}
+  </style>
+</head>
+<body>
+<main>
+  <header class="top"><div class="crown">👑</div><h1>EMPEREUR CRIMSON</h1><p>Ton espace personnel pour connecter et gérer ton bot WhatsApp.</p><span class="status">PLATEFORME EN BÊTA</span></header>
+  <section class="panel" id="auth-panel">
+    <h2>Connexion / Inscription</h2>
+    <p class="muted">Chaque compte possède son propre espace et sa propre session WhatsApp.</p>
+    <label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" required maxlength="254">
+    <label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" minlength="8" required>
+    <label for="display-name">Nom affiché (inscription)</label><input id="display-name" type="text" maxlength="60" autocomplete="nickname">
+    <div class="row"><button id="signup">Créer mon compte</button><button class="secondary" id="signin">Se connecter</button></div>
+  </section>
+  <section class="panel" id="app-panel" hidden>
+    <h2>Mon espace</h2><p id="account" class="muted"></p>
+    <div><span class="muted">État WhatsApp : </span><strong id="connection-state">Non connecté</strong></div>
+    <div class="row"><button id="connect">Connecter WhatsApp</button><button class="secondary" id="refresh">Actualiser</button><button class="danger" id="disconnect">Déconnecter</button><button class="secondary" id="signout">Quitter le compte</button></div>
+    <div id="qr-wrap"><canvas id="qr"></canvas><p id="qr-help">Scanne ce QR depuis WhatsApp → Appareils connectés. Ne le partage avec personne.</p></div>
+    <p id="phone" class="muted"></p>
+    <p class="muted">Garde cette page ouverte pendant l'association. Le QR expire rapidement : actualise pour en obtenir un nouveau si nécessaire.</p>
+  </section>
+  <section class="panel"><h2>Commandes disponibles</h2><p class="muted">Dans la conversation WhatsApp : <b>!menu</b>, <b>!help</b>, <b>!ping</b>, <b>!calc</b>, <b>!quiz</b>, <b>!joke</b>, <b>!ai</b> (si le fournisseur IA est configuré).</p><p class="muted">Les commandes marquées 🔜 dans le menu ne sont pas encore activées.</p></section>
+  <div id="notice" role="status" aria-live="polite"></div>
+  <footer>EMPEREUR CRIMSON · Espace membre bêta · Ne partage jamais ton QR ni ton mot de passe.</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.4/build/qrcode.min.js"></script>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const notice = (message) => { $("notice").textContent = message || ""; };
+  let client = null, user = null, poller = null, busy = false;
+  async function init() {
+    try {
+      const response = await fetch("/api/platform/config", { cache: "no-store" });
+      const config = await response.json();
+      if (!response.ok) throw new Error("La connexion au service de comptes n'est pas encore configurée.");
+      if (!window.supabase || !window.QRCode) throw new Error("Une bibliothèque nécessaire n'a pas pu être chargée. Vérifie ta connexion internet.");
+      client = window.supabase.createClient(config.supabaseUrl, config.supabaseAnonKey, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+      });
+      const { data } = await client.auth.getSession();
+      await showUser(data.session?.user || null);
+      client.auth.onAuthStateChange((_event, session) => { showUser(session?.user || null); });
+    } catch (error) { notice(error.message); }
+  }
+  async function showUser(nextUser) {
+    user = nextUser;
+    $("auth-panel").hidden = !!user;
+    $("app-panel").hidden = !user;
+    $("account").textContent = user ? "Connecté : " + user.email : "";
+    if (!user) { clearInterval(poller); poller = null; clearQr(); return; }
+    await refreshStatus();
+    clearInterval(poller);
+    poller = setInterval(() => refreshStatus().catch(() => {}), 4000);
+  }
+  async function api(action, method) {
+    const { data } = await client.auth.getSession();
+    const token = data.session?.access_token;
+    if (!token) throw new Error("Ta session a expiré. Reconnecte-toi.");
+    const response = await fetch("/api/platform/session?action=" + action, {
+      method, cache: "no-store", headers: { Authorization: "Bearer " + token, ...(method === "POST" ? { "Content-Type": "application/json" } : {}) },
+      ...(method === "POST" ? { body: "{}" } : {})
+    });
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error === "platform_not_configured" ? "Le worker WhatsApp ou Supabase n'est pas encore configuré sur l'hébergement." : "Erreur du service : " + (result.error || response.status));
+    return result;
+  }
+  function clearQr() { $("qr-wrap").style.display = "none"; const ctx = $("qr").getContext("2d"); ctx.clearRect(0,0,$("qr").width,$("qr").height); }
+  async function refreshStatus() {
+    if (!user || busy) return;
+    try {
+      const state = await api("status", "GET");
+      const labels = { not_connected:"Non connecté", starting:"Démarrage…", connecting:"Connexion…", qr:"QR à scanner", open:"Connecté ✅", reconnecting:"Reconnexion…", logged_out:"Session fermée", error:"Erreur" };
+      $("connection-state").textContent = labels[state.status] || state.status || "État inconnu";
+      $("phone").textContent = state.phone ? "Numéro associé : " + state.phone : "";
+      if (state.qr && state.status === "qr") {
+        $("qr-wrap").style.display = "block";
+        await QRCode.toCanvas($("qr"), state.qr, { width: 240, margin: 1, errorCorrectionLevel: "M" });
+      } else clearQr();
+      if (state.lastError) notice(state.lastError);
+      else if (state.status === "open") notice("WhatsApp est connecté à ton espace.");
+    } catch (error) { notice(error.message); }
+  }
+  async function withBusy(fn) {
+    if (busy) return; busy = true;
+    ["connect","refresh","disconnect","signup","signin","signout"].forEach(id => $(id).disabled = true);
+    try { await fn(); } catch (error) { notice(error.message); }
+    finally { busy = false; ["connect","refresh","disconnect","signup","signin","signout"].forEach(id => $(id).disabled = false); }
+  }
+  $("signup").addEventListener("click", () => withBusy(async () => {
+    const email = $("email").value.trim(), password = $("password").value, displayName = $("display-name").value.trim();
+    if (!email || password.length < 8) throw new Error("Entre un e-mail valide et un mot de passe d'au moins 8 caractères.");
+    const { data, error } = await client.auth.signUp({ email, password, options: { data: { display_name: displayName } } });
+    if (error) throw error;
+    if (data.session) await showUser(data.user);
+    else notice("Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse, puis connecte-toi.");
+  }));
+  $("signin").addEventListener("click", () => withBusy(async () => {
+    const { data, error } = await client.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
+    if (error) throw error; await showUser(data.user); notice("Connexion réussie.");
+  }));
+  $("connect").addEventListener("click", () => withBusy(async () => { await api("connect","POST"); notice("Demande de connexion envoyée. Le QR va apparaître dès qu'il sera prêt."); await refreshStatus(); }));
+  $("refresh").addEventListener("click", () => withBusy(refreshStatus));
+  $("disconnect").addEventListener("click", () => withBusy(async () => { if (!confirm("Déconnecter cette session WhatsApp ?")) return; await api("disconnect","POST"); clearQr(); await refreshStatus(); notice("Session déconnectée."); }));
+  $("signout").addEventListener("click", () => withBusy(async () => { await client.auth.signOut(); await showUser(null); }));
+  init();
+})();
+</script>
+</body>
+</html>
