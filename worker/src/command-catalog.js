@@ -10,7 +10,7 @@ const CATEGORIES = [
   { id: "media", title: "Médias", commands: ["sticker", "toimg", "togif", "compress", "rotate", "trim", "audiofx", "tts", "ocr", "pdf"] },
   { id: "download", title: "Téléchargement", commands: ["youtube", "tiktok", "instagram", "facebook", "spotify", "mediafire", "gdrive", "subtitle"] },
   { id: "audio", title: "Audio", commands: ["play", "bass", "deep", "nightcore", "slow", "fast", "robot", "soundmeme"] },
-  { id: "group", title: "Gestion de groupe", commands: ["welcome", "goodbye", "antilink", "antispam", "warn", "warnings", "mute", "unmute", "tagadmins", "groupinfo"] },
+  { id: "group", title: "Gestion de groupe", commands: ["welcome", "goodbye", "antilink", "antispam", "warn", "warnings", "mute", "unmute", "tagadmins", "groupinfo", "admins", "membercount"] },
   { id: "admin", title: "Administration", commands: ["settings", "language", "status", "maintenance", "ban", "unban", "auditlog", "backup"] },
   { id: "utility", title: "Utilitaires", commands: ["calc", "calendar", "currency", "units", "weather", "qr", "barcode", "base64", "unbase64", "binary", "random", "reverse", "uppercase", "lowercase", "wordcount", "charcount", "titlecase", "initials", "unaccent", "slugify", "url"] },
   { id: "games", title: "Jeux", commands: ["quiz", "trivia", "riddle", "math", "rps", "choose", "tictactoe", "hangman", "sudoku"] },
@@ -27,7 +27,7 @@ const CATEGORIES = [
 const ACTIVE_COMMANDS = new Set([
   "menu", "help", "ping", "info", "findcmd", "alive", "time", "calc",
   "reverse", "uppercase", "lowercase", "wordcount", "base64", "unbase64",
-  "binary", "random", "dictionary", "emoji", "charcount", "titlecase", "initials", "unaccent", "slugify", "rps", "riddle", "quiz", "joke", "motivation", "fact", "advice", "choose"
+  "binary", "random", "dictionary", "emoji", "charcount", "titlecase", "initials", "unaccent", "slugify", "groupinfo", "admins", "membercount", "rps", "riddle", "quiz", "joke", "motivation", "fact", "advice", "choose"
 ]);
 if (process.env.AI_API_KEY) ACTIVE_COMMANDS.add("ai");
 
