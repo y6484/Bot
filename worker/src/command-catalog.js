@@ -15,13 +15,13 @@ const CATEGORIES = [
   { id: "admin", title: "Administration", commands: ["settings", "language", "status", "maintenance", "ban", "unban", "auditlog", "backup"] },
   { id: "utility", title: "Utilitaires", commands: ["calc", "calendar", "currency", "units", "weather", "qr", "barcode", "base64", "url"] },
   { id: "games", title: "Jeux", commands: ["quiz", "trivia", "riddle", "math", "rps", "tictactoe", "hangman", "sudoku"] },
-  { id: "quotes", title: "Citations", commands: ["advice", "quotes", "motivation", "animequotes", "fact", "joke", "dadjoke"] },
+  { id: "quotes", title: "Citations", commands: ["advice", "quotes", "motivation", "fact", "joke", "dadjoke"] },
   { id: "sports", title: "Sports", commands: ["football", "scores", "standings", "fixtures", "players"] },
   { id: "movies", title: "Films & séries", commands: ["moviesearch", "moviedetail", "tvsearch", "tvdetail", "trailer"] },
   { id: "design", title: "Création & design", commands: ["logo", "textstyle", "poster", "wallpaper", "meme", "quoteimage"] },
   { id: "stickers", title: "Stickers & réactions", commands: ["smeme", "emojimix", "brat", "attp", "reaction"] },
   { id: "news", title: "Actualités", commands: ["news", "technews", "animenews", "footballnews"] },
-  { id: "account", title: "Compte & profil", commands: ["register", "profile", "balance", "level", "daily", "transactions"] },
+  { id: "account", title: "Compte & profil", commands: ["register", "balance", "level", "daily", "transactions"] },
   { id: "owner", title: "Propriétaire", commands: ["owner", "sysinfo", "pluginstatus", "reload", "setbotname"] }
 ];
 
