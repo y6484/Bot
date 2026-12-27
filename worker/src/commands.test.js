@@ -2,7 +2,7 @@
 
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { extractText, getCommandReply } = require("./commands");
+const { extractText, getCommandReply, getCommandReplyAsync } = require("./commands");
 const { CATEGORIES, ACTIVE_COMMANDS, renderMenu, searchCommands } = require("./command-catalog");
 const tools = require("./text-tools");
 
@@ -17,7 +17,7 @@ test("supports implemented commands and leaves future commands inactive", () => 
   assert.match(getCommandReply("!ping"), /Pong/);
   assert.match(getCommandReply("!info"), /EMPEREUR CRIMSON/);
   assert.match(getCommandReply("!help"), /catégorie/);
-  assert.equal(getCommandReply("!ai bonjour"), null);
+  assert.match(getCommandReply("!ai bonjour"), /asynchrone/);
   assert.equal(getCommandReply("unknown"), null);
 });
 
@@ -79,4 +79,10 @@ test("command parser preserves user text case, rejects oversized input and caps 
   assert.equal(getCommandReply("!reverse MiXeD"), "DeXiM");
   assert.equal(getCommandReply("!ping " + "x".repeat(4001)), null);
   assert.equal(getCommandReply("!reverse " + "x".repeat(3900)).length <= 3500, true);
+});
+
+test("async command dispatcher handles AI command", async () => {
+  const reply = await getCommandReplyAsync("!ai bonjour");
+  assert.match(reply, /pas encore configuré/);
+  assert.equal(await getCommandReplyAsync("!ping"), getCommandReply("!ping"));
 });
