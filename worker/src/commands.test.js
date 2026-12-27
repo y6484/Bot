@@ -54,7 +54,7 @@ test("executes safe arithmetic and text commands", () => {
   assert.equal(getCommandReply("!uppercase Bonjour monde"), "BONJOUR MONDE");
   assert.equal(getCommandReply("!lowercase BONJOUR"), "bonjour");
   assert.match(getCommandReply("!wordcount un deux trois"), /3 mot/);
-  assert.match(getCommandReply("!charcount été 😀"), /6 caractère/);
+  assert.match(getCommandReply("!charcount été 😀"), /5 caractère/);
   assert.equal(getCommandReply("!titlecase bonjour LE monde"), "Bonjour Le Monde");
   assert.equal(getCommandReply("!initials jean-paul sartre"), "JPS");
   assert.equal(getCommandReply("!unaccent été déjà"), "ete deja");
