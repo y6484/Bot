@@ -28,12 +28,17 @@ class SessionManager {
 
   async connect(tenantId) {
     const current = this.sessions.get(tenantId);
-    if (current && ["connecting", "qr", "open"].includes(current.status)) {
+    if (current && current.status === "open") return this.publicStatus(tenantId);
+    if (current && current.status === "connecting" && !current.qr) return this.publicStatus(tenantId);
+    if (current && current.status === "qr" && current.qr && Date.now() - current.qrUpdatedAt < 60_000) {
       return this.publicStatus(tenantId);
+    }
+    if (current?.socket) {
+      try { current.socket.end(new Error("Pairing QR expired; restarting session")); } catch {}
     }
 
     const record = current || {
-      status: "starting", qr: null, phone: null, lastError: null,
+      status: "starting", qr: null, qrUpdatedAt: 0, phone: null, lastError: null,
       socket: null, reconnectTimer: null, generation: 0, stopping: false
     };
     clearTimeout(record.reconnectTimer);
@@ -41,6 +46,7 @@ class SessionManager {
     record.stopping = false;
     record.status = "connecting";
     record.qr = null;
+    record.qrUpdatedAt = 0;
     record.lastError = null;
     record.generation += 1;
     this.sessions.set(tenantId, record);
@@ -107,11 +113,13 @@ class SessionManager {
         if (record.generation !== generation || record.stopping) return;
         if (update.qr) {
           record.qr = update.qr;
+          record.qrUpdatedAt = Date.now();
           record.status = "qr";
         }
         if (update.connection === "open") {
           record.status = "open";
           record.qr = null;
+          record.qrUpdatedAt = 0;
           record.lastError = null;
           record.phone = socket.user?.id?.split(":")[0] || null;
         }
@@ -119,6 +127,7 @@ class SessionManager {
           const code = update.lastDisconnect?.error?.output?.statusCode;
           record.socket = null;
           record.qr = null;
+          record.qrUpdatedAt = 0;
           if (code === DisconnectReason.loggedOut) {
             record.status = "logged_out";
             record.lastError = "Session WhatsApp déconnectée. Une nouvelle liaison est nécessaire.";
@@ -156,7 +165,8 @@ class SessionManager {
       status: record.status,
       phone: record.phone,
       // Only the authenticated internal API may return pairing QR data.
-      qr: record.qr,
+      qr: record.qr && Date.now() - record.qrUpdatedAt < 60_000 ? record.qr : null,
+      qrExpired: Boolean(record.qr && Date.now() - record.qrUpdatedAt >= 60_000),
       lastError: record.lastError
     };
   }
