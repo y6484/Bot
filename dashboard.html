@@ -79,7 +79,7 @@
       ...(method === "POST" ? { body: "{}" } : {})
     });
     const result = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(result.error === "platform_not_configured" ? "Le worker WhatsApp ou Supabase n'est pas encore configuré sur l'hébergement." : "Erreur du service : " + (result.error || response.status));
+    if (!response.ok) throw new Error(result.error === "platform_not_configured" ? "Le worker WhatsApp ou Supabase n'est pas encore configuré sur l'hébergement." : result.error === "active_plan_required" ? "Aucun plan actif n'est associé à ce compte. Le plan gratuit est attribué lors de l'inscription après installation de la base." : result.error === "plan_check_unavailable" ? "La base des abonnements n'est pas encore disponible. Réessaie après configuration de Supabase." : "Erreur du service : " + (result.error || response.status));
     return result;
   }
   function clearQr() { $("qr-wrap").style.display = "none"; const ctx = $("qr").getContext("2d"); ctx.clearRect(0,0,$("qr").width,$("qr").height); }
