@@ -9,7 +9,7 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 - [x] Menu catégorisé inspiré de la référence fournie : catégories, sous-menus `!menu anime` / `!menu ai` et recherche `!findcmd`.
 - [x] Commande IA optionnelle `!ai` via un fournisseur compatible OpenAI, activable avec une clé privée côté serveur.
 - [x] Catalogue de commandes avec distinction visible entre fonctions actives et fonctions prévues.
-- [x] Commandes actives : menu/aide, ping/info, recherche de commandes, calcul, outils de texte (retourner, majuscules/minuscules, compter les mots), encodage Base64/binaire, nombre aléatoire, mini-dictionnaire, emoji, pierre-feuille-ciseaux, devinette et quiz.
+- [x] Commandes actives : menu/aide, ping/info, recherche de commandes, calcul, outils de texte (retourner, majuscules/minuscules, compter les mots), encodage Base64/binaire, nombre aléatoire, mini-dictionnaire, emoji, pierre-feuille-ciseaux, devinette, quiz, blagues, conseils, faits et mini-jeux.
 - [x] API Vercel de passerelle : vérifie un jeton Supabase Auth et dérive l'identifiant du compte côté serveur.
 - [x] Brouillon PostgreSQL avec profils, plans, abonnements, connexions, préférences et RLS.
 - [x] Workflow GitHub Actions pour tester l'API et le worker.
@@ -17,7 +17,7 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 - [x] Correction de la fonction SQL de création automatique des profils.
 - [x] Tests de régression du schéma SQL et exécution dans GitHub Actions.
 - [ ] Projet Supabase dédié actif et schéma appliqué.
-- [ ] Chiffrement des sessions Baileys, stockage durable et gestion multi-worker.
+- [x] Chiffrement AES-256-GCM des fichiers de session Baileys et permissions privées du stockage local.\n- [ ] Stockage partagé durable et verrouillage multi-worker.
 - [ ] Portail web d'inscription, connexion, scan QR et tableau de bord.
 - [ ] Plans réels, facturation, commandes avancées, outils de groupe et administration.
 
