@@ -11,7 +11,7 @@ test("AI stays disabled without a server-side key", async () => {
 
 test("AI configuration requires HTTPS and a key", () => {
   assert.throws(() => getConfig({ AI_API_KEY: "test", AI_BASE_URL: "http://example.com/v1" }), /HTTPS/);
-  assert.equal(getConfig({}).apiKey, undefined);
+  assert.equal(getConfig({}), null);
 });
 
 test("AI sends bounded prompt to configured compatible endpoint", async () => {
