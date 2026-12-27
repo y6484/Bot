@@ -15,7 +15,6 @@ function createRateLimiter(options = {}) {
     }
     bucket.count += 1;
 
-    // Bound memory if a trusted upstream accidentally sends many unique IDs.
     if (buckets.size > 10_000) {
       for (const [bucketKey, value] of buckets) {
         if (time >= value.resetAt) buckets.delete(bucketKey);
@@ -24,6 +23,7 @@ function createRateLimiter(options = {}) {
 
     return {
       allowed: bucket.count <= limit,
+      limit,
       remaining: Math.max(0, limit - bucket.count),
       retryAfterSeconds: Math.max(1, Math.ceil((bucket.resetAt - time) / 1000))
     };
