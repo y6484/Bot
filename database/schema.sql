@@ -28,6 +28,20 @@ begin
     'user'
   )
   on conflict (id) do nothing;
+
+  -- Give every new account the public free plan; paid entitlements remain server-managed.
+  insert into public.subscriptions (user_id, plan_key, status, starts_at)
+  select new.id, 'free', 'active', now()
+  where exists (
+    select 1 from public.plan_catalog
+    where plan_key = 'free' and is_public = true
+  )
+  and not exists (
+    select 1 from public.subscriptions
+    where user_id = new.id and status = 'active'
+      and (ends_at is null or ends_at > now())
+  );
+
   return new;
 end;
 $$;
