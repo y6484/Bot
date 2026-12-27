@@ -15,6 +15,24 @@ function countWords(value) {
   const text = String(value || "").trim();
   return text ? text.split(/\s+/u).length : 0;
 }
+function countCharacters(value) {
+  return Array.from(String(value || "")).length;
+}
+function titleCase(value) {
+  return String(value || "").toLocaleLowerCase("fr").replace(/(^|[\s-])([\p{L}])/gu,
+    (_, separator, letter) => separator + letter.toLocaleUpperCase("fr"));
+}
+function initials(value) {
+  return String(value || "").trim().split(/[\s-]+/u).filter(Boolean)
+    .map(part => Array.from(part)[0].toLocaleUpperCase("fr")).join("");
+}
+function removeAccents(value) {
+  return String(value || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+function slugify(value) {
+  return removeAccents(String(value || "").toLocaleLowerCase("fr"))
+    .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 120);
+}
 function encodeBase64(value) {
   if (!value) throw new Error("Ajoute le texte à encoder.");
   return Buffer.from(value, "utf8").toString("base64");
@@ -51,4 +69,4 @@ function emojiFor(word) {
   return map[String(word || "").toLocaleLowerCase("fr")] || null;
 }
 
-module.exports = { reverseText, countWords, encodeBase64, decodeBase64, toBinary, randomInteger, dictionaryLookup, emojiFor };
+module.exports = { reverseText, countWords, countCharacters, titleCase, initials, removeAccents, slugify, encodeBase64, decodeBase64, toBinary, randomInteger, dictionaryLookup, emojiFor };
