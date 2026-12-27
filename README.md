@@ -12,6 +12,7 @@ Plateforme WhatsApp en construction. Le dépôt conserve le webhook Meta histori
 - [x] Workflow GitHub Actions pour tester l'API et le worker.
 - [x] Limitation du débit des routes internes par utilisateur et tests HTTP correspondants.
 - [x] Correction de la fonction SQL de création automatique des profils.
+- [x] Tests de régression du schéma SQL et exécution dans GitHub Actions.
 - [ ] Projet Supabase dédié actif et schéma appliqué.
 - [ ] Chiffrement des sessions Baileys, stockage durable et gestion multi-worker.
 - [ ] Portail web d'inscription, connexion, scan QR et tableau de bord.
