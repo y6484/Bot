@@ -6,12 +6,10 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "check": "node --check src/server.js && node --check src/session-manager.js && node --check src/commands.js && node --check src/rate-limit.js && node --check src/utilities.js && node --check src/command-catalog.js",
+    "check": "node --check src/server.js && node --check src/session-manager.js && node --check src/commands.js && node --check src/rate-limit.js && node --check src/utilities.js && node --check src/text-tools.js && node --check src/command-catalog.js",
     "test": "node --test src/*.test.js"
   },
-  "engines": {
-    "node": ">=20"
-  },
+  "engines": { "node": ">=20" },
   "dependencies": {
     "@whiskeysockets/baileys": "^6.7.18",
     "express": "^4.21.2",
