@@ -1,6 +1,7 @@
 "use strict";
 
 const { createClient } = require("@supabase/supabase-js");
+const { getActiveEntitlement } = require("./entitlements");
 
 function send(res, status, body) {
   res.setHeader("Cache-Control", "no-store, private");
@@ -39,7 +40,8 @@ module.exports = async function handler(req, res) {
 
   try {
     const supabase = createClient(supabaseUrl, supabaseAnonKey, {
-      auth: { persistSession: false, autoRefreshToken: false }
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: { headers: { Authorization: "Bearer " + token } }
     });
     const { data, error } = await supabase.auth.getUser(token);
     if (error || !data?.user?.id) {
@@ -49,6 +51,16 @@ module.exports = async function handler(req, res) {
     // The tenant ID is derived only from the verified Supabase identity.
     // Never accept a tenant ID supplied by the browser.
     const tenantId = data.user.id;
+    if (action === "connect") {
+      let entitlement;
+      try {
+        entitlement = await getActiveEntitlement(supabase, tenantId);
+      } catch (error) {
+        console.error("Plan entitlement check failed:", error.message);
+        return send(res, 503, { error: "plan_check_unavailable" });
+      }
+      if (!entitlement) return send(res, 403, { error: "active_plan_required" });
+    }
     const method = action === "status" ? "GET" : "POST";
     const response = await fetch(
       new URL(`/v1/session/${action}`, workerUrl),
